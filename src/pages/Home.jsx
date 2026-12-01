@@ -768,7 +768,7 @@ function Home({ animateReveal }) {
         <WeddingGifts />
 
         {/* ================= FOOTER ================= */}
-        <footer className="bg-[#172e25] px-6! py-10! text-center text-white">
+        <footer className="bg-[#172e25] px-6! pt-10! pb-20! text-center text-white sm:pb-10!">
 
           <p className="font-serif text-2xl">
             Trần Minh Quân

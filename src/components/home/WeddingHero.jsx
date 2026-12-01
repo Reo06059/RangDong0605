@@ -1,10 +1,19 @@
 import { motion } from "framer-motion";
 
+import weddingLake from "../../assets/wedding-lake.webp";
 import { invitationCurtainTiming } from "../common/invitationTransition";
 import "./WeddingHero.css";
 
 const revealDelay = invitationCurtainTiming.delay;
 const ease = [0.22, 1, 0.36, 1];
+
+const photo = {
+  covered: { scale: 1.08 },
+  revealed: {
+    scale: 1,
+    transition: { delay: revealDelay, duration: 1.65, ease },
+  },
+};
 
 const title = {
   covered: { opacity: 0, y: 36 },
@@ -32,11 +41,20 @@ export default function WeddingHero({ animateReveal }) {
       initial={animateReveal ? "covered" : false}
       animate="revealed"
     >
+      <motion.img
+        className="wedding-hero__photo"
+        src={weddingLake}
+        alt=""
+        fetchPriority="high"
+        width={1800}
+        height={1200}
+        variants={photo}
+      />
       <motion.div className="wedding-hero__copy" variants={title}>
         <p className="wedding-hero__label">Lễ thành hôn</p>
         <h1 id="wedding-hero-title" className="wedding-hero__title">
           <span>Minh Quân</span>
-          <span>
+          <span className="wedding-hero__second">
             <span className="wedding-hero__ampersand">&amp;</span> Thu Hà
           </span>
         </h1>
