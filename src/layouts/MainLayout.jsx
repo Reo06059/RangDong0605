@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 
 function MainLayout() {
   return (
-    <div className="min-h-screen bg-[#fffaf7] text-[#4a3b36]">
+    <div className="min-h-screen">
       <Outlet />
     </div>
   );

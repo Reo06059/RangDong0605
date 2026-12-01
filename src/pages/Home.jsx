@@ -1,7 +1,6 @@
 import Hero from "../components/home/Hero";
 import WeddingHero from "../components/home/WeddingHero";
 import WeddingGifts from "../components/home/WeddingGifts";
-import HeartRain from "../components/common/HeartRain";
 import { useState } from "react";
 import "../components/home/InvitationLinks.css";
 
@@ -14,7 +13,6 @@ function Home({ animateReveal }) {
   return (
     <main className="invitation-page relative min-h-screen w-full overflow-x-hidden">
       <WeddingHero animateReveal={animateReveal} />
-      <HeartRain count={14} />
 
       <section
         id="noi-dung-thiep"
@@ -44,14 +42,14 @@ function Home({ animateReveal }) {
         </nav>
       </section>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1020px] bg-[#fffaf7] text-[#4a3b36]">
+      <div className="invitation-content mx-auto w-full max-w-[1020px]">
 
         {/* ================= COUNTDOWN ================= */}
-        <section className="relative bg-[#f7f0e8]/90 px-5 py-14">
+        <section className="relative">
 
           <div className="text-center">
 
-            <p className="text-[10px] uppercase tracking-[0.3em] text-[#b08d57]">
+            <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">
               Save the date
             </p>
 
@@ -62,38 +60,38 @@ function Home({ animateReveal }) {
 
             <div className="mt-8 grid grid-cols-4 gap-2">
 
-              <div className="rounded-lg border border-[#e4d9c9] bg-white/80 px-2 py-4">
+              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
                 <p className="font-serif text-2xl text-[#31591e]">
                   120
                 </p>
-                <p className="mt-1 text-[10px] uppercase tracking-wider text-gray-400">
+                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
                   Ngày
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#e4d9c9] bg-white/80 px-2 py-4">
+              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
                 <p className="font-serif text-2xl text-[#31591e]">
                   08
                 </p>
-                <p className="mt-1 text-[10px] uppercase tracking-wider text-gray-400">
+                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
                   Giờ
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#e4d9c9] bg-white/80 px-2 py-4">
+              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
                 <p className="font-serif text-2xl text-[#31591e]">
                   30
                 </p>
-                <p className="mt-1 text-[10px] uppercase tracking-wider text-gray-400">
+                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
                   Phút
                 </p>
               </div>
 
-              <div className="rounded-lg border border-[#e4d9c9] bg-white/80 px-2 py-4">
+              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
                 <p className="font-serif text-2xl text-[#31591e]">
                   15
                 </p>
-                <p className="mt-1 text-[10px] uppercase tracking-wider text-gray-400">
+                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
                   Giây
                 </p>
               </div>
@@ -105,11 +103,11 @@ function Home({ animateReveal }) {
         </section>
 
         {/* ================= STORY ================= */}
-        <section className="relative bg-[#fffaf7]/85 px-6 py-14">
+        <section className="relative">
           <div className="justify-center flex ">
             <div className="mx-auto max-w-[450px] text-center">
 
-              <p className="text-[10px] uppercase tracking-[0.3em] text-[#b08d57]">
+              <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">
                 Our Story
               </p>
 
@@ -119,13 +117,13 @@ function Home({ animateReveal }) {
 
               <div className="mx-auto mt-4 h-px w-12 bg-[#b08d57]" />
 
-              <p className="mt-6 text-[13px] leading-7 text-[#6f6a63]">
+              <p className="mt-6 text-base leading-7 text-[#46604c]">
                 Từ một cuộc gặp gỡ tình cờ, chúng mình đã cùng nhau
                 trải qua những ngày vui, những ngày khó khăn và những
                 khoảnh khắc đáng nhớ.
               </p>
 
-              <p className="mt-4 text-[13px] leading-7 text-[#6f6a63]">
+              <p className="mt-4 text-base leading-7 text-[#46604c]">
                 Và rồi chúng mình nhận ra rằng người mình muốn đồng hành
                 trong những năm tháng tiếp theo chính là người đang ở bên cạnh.
               </p>
@@ -136,11 +134,11 @@ function Home({ animateReveal }) {
 
 
         {/* ================= WEDDING INFO ================= */}
-        <section className="relative bg-[#fffaf7]/90 px-5 py-14">
+        <section className="relative">
           <div className="justify-center flex ">
             <div className="mx-auto max-w-[370px] text-center">
 
-              <p className=" mt-2 text-[10px] font-medium uppercase tracking-[0.25em] text-[#8a806f]">
+              <p className=" mt-2 text-sm font-medium uppercase tracking-[0.25em] text-[#566851]">
                 Thông tin lễ cưới
               </p>
 
@@ -152,19 +150,19 @@ function Home({ animateReveal }) {
 
                 <div className="text-center">
 
-                  <p className="font-serif text-xs italic text-[#8a806f]">
+                  <p className="font-serif text-sm italic text-[#566851]">
                     Ông Bà
                   </p>
 
-                  <p className="mt-2 text-[12px] font-semibold text-[#3a2f2a]">
+                  <p className="mt-2 text-sm font-semibold text-[#3a2f2a]">
                     Trần Văn Hùng
                   </p>
 
-                  <p className="text-[12px] font-semibold text-[#3a2f2a]">
+                  <p className="text-sm font-semibold text-[#3a2f2a]">
                     Hạm Thị Lan
                   </p>
 
-                  <p className="mx-auto mt-2 max-w-[150px] text-[9px] leading-5 text-gray-400">
+                  <p className="mx-auto mt-2 max-w-[150px] text-sm leading-5 text-[#526752]">
                     39 Ngõ 12 Đặng Văn Ngữ,
                     Đống Đa, Hà Nội
                   </p>
@@ -174,19 +172,19 @@ function Home({ animateReveal }) {
 
                 <div className="text-center">
 
-                  <p className="font-serif text-xs italic text-[#8a806f]">
+                  <p className="font-serif text-sm italic text-[#566851]">
                     Ông Bà
                   </p>
 
-                  <p className="mt-2 text-[12px] font-semibold text-[#3a2f2a]">
+                  <p className="mt-2 text-sm font-semibold text-[#3a2f2a]">
                     Nguyễn Văn Bình
                   </p>
 
-                  <p className="text-[12px] font-semibold text-[#3a2f2a]">
+                  <p className="text-sm font-semibold text-[#3a2f2a]">
                     Phan Thị Hương
                   </p>
 
-                  <p className="mx-auto mt-2 max-w-[150px] text-[9px] leading-5 text-gray-400">
+                  <p className="mx-auto mt-2 max-w-[150px] text-sm leading-5 text-[#526752]">
                     18 Ngõ 68 Chùa Bộc,
                     Cầu Giấy, Hà Nội
                   </p>
@@ -199,11 +197,11 @@ function Home({ animateReveal }) {
               {/* Tên cô dâu chú rể */}
               <div className="mt-10">
 
-                <p className="text-[9px] uppercase tracking-[0.3em] text-[#b08d57]">
+                <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">
                   Trân trọng báo tin
                 </p>
 
-                <p className="mt-1 text-[9px] uppercase tracking-[0.18em] text-[#b08d57]">
+                <p className="mt-1 text-sm uppercase tracking-[0.18em] text-[#775a34]">
                   Lễ thành hôn của con chúng tôi
                 </p>
 
@@ -212,12 +210,12 @@ function Home({ animateReveal }) {
                   Trần Minh Quân
                 </h3>
 
-                <p className="mt-1 text-[10px] italic text-gray-400">
+                <p className="mt-1 text-sm italic text-[#526752]">
                   Trưởng Nam
                 </p>
 
 
-                <p className="my-3 text-xl text-[#b08d57]">
+                <p className="my-3 text-xl text-[#775a34]">
                   &
                 </p>
 
@@ -227,7 +225,7 @@ function Home({ animateReveal }) {
                 </h3>
 
 
-                <p className="mt-1 text-[10px] italic text-gray-400">
+                <p className="mt-1 text-sm italic text-[#526752]">
                   Út Nữ
                 </p>
 
@@ -235,7 +233,7 @@ function Home({ animateReveal }) {
                 {/* Thời gian */}
                 <div className="mt-9">
 
-                  <p className="mx-3 text-[9px] uppercase tracking-[0.18em] text-[#b08d57]">
+                  <p className="mx-3 text-sm uppercase tracking-[0.18em] text-[#775a34]">
                     LỄ THÀNH HÔN ĐƯỢC CỬ HÀNH TẠI TƯ GIA
                   </p>
 
@@ -243,11 +241,11 @@ function Home({ animateReveal }) {
                     09:00
                   </p>
 
-                  <p className="mt-3 text-[10px] uppercase tracking-[0.2em] text-[#3a2f2a]">
+                  <p className="mt-3 text-sm uppercase tracking-[0.2em] text-[#3a2f2a]">
                     Chủ Nhật
-                    <span className="mx-2 text-[#b08d57]">|</span>
+                    <span className="mx-2 text-[#775a34]">|</span>
                     24
-                    <span className="mx-2 text-[#b08d57]">|</span>
+                    <span className="mx-2 text-[#775a34]">|</span>
                     Tháng 05
                   </p>
 
@@ -255,7 +253,7 @@ function Home({ animateReveal }) {
                     2026
                   </p>
 
-                  <p className="mt-1 text-[8px] text-gray-400">
+                  <p className="mt-1 text-sm text-[#526752]">
                     (tức ngày 8 tháng 4 năm Bính Ngọ)
                   </p>
 
@@ -270,7 +268,7 @@ function Home({ animateReveal }) {
 
 
         {/* ================= ALBUM ================= */}
-        <section className="relative my-10 bg-[#f7f0e8]/85 my-5 px-5 py-14">
+        <section className="relative">
           <div className="justify-center flex">
             <div className="mx-auto max-w-[720px] text-center">
 
@@ -382,7 +380,7 @@ function Home({ animateReveal }) {
                         </button>
 
                         {/* Đếm số thứ tự */}
-                        <p className="absolute bottom-5 text-xs tracking-widest text-white/60">
+                        <p className="absolute bottom-5 text-xs tracking-widest text-white/80">
                           {lightboxIndex + 1} / {albumImages.length}
                         </p>
                       </div>
@@ -395,11 +393,11 @@ function Home({ animateReveal }) {
           </div>
         </section>
 {/* ================= TIỆC CƯỚI ================= */}
-<section className="relative bg-[#f7f0e8]/85 px-5 py-16">
+<section className="relative">
   <div className="mx-auto max-w-[420px] text-center">
 
     {/* Tiêu đề */}
-    <p className="text-[10px] uppercase tracking-[0.3em] text-[#527343]">
+    <p className="text-sm uppercase tracking-[0.3em] text-[#527343]">
       Wedding Reception
     </p>
 
@@ -411,7 +409,7 @@ function Home({ animateReveal }) {
 
     {/* ================= THỜI GIAN ================= */}
     <div className="mt-10">
-      <p className="text-[10px] uppercase tracking-[0.25em] text-[#71825d]">
+      <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">
         Thời gian
       </p>
 
@@ -419,14 +417,14 @@ function Home({ animateReveal }) {
         17:30
       </p>
 
-      <p className="mt-2 text-[11px] uppercase tracking-[0.18em] text-[#527343]">
+      <p className="mt-2 text-sm uppercase tracking-[0.18em] text-[#527343]">
         Thứ Sáu · 25 tháng 12 · 2026
       </p>
     </div>
 
     {/* ================= ĐỊA ĐIỂM ================= */}
     <div className="mt-8">
-      <p className="text-[10px] uppercase tracking-[0.25em] text-[#71825d]">
+      <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">
         Địa điểm
       </p>
 
@@ -434,13 +432,13 @@ function Home({ animateReveal }) {
         Nhà hàng ABC
       </h3>
 
-      <p className="mx-auto mt-2 max-w-[300px] text-[11px] leading-6 text-[#71825d]">
+      <p className="mx-auto mt-2 max-w-[300px] text-sm leading-6 text-[#4e664a]">
         Số 123 Đường ABC, Quận XYZ, Hà Nội
       </p>
     </div>
 
     {/* ================= LỊCH ================= */}
-    <div className="mx-auto mt-6 max-w-[330px] rounded-2xl border border-[#dfe5d6] bg-[#fffaf7] p-5 shadow-sm">
+    <div className="mx-auto mt-6 max-w-[330px] rounded-2xl border border-[#cbd9c4] bg-[#f6f8f2] p-4! shadow-sm">
 
       {/* Header lịch */}
       <div className="flex items-center justify-between">
@@ -456,7 +454,7 @@ function Home({ animateReveal }) {
             Tháng 12
           </p>
 
-          <p className="mt-0.5 text-[9px] uppercase tracking-[0.2em] text-[#71825d]">
+          <p className="mt-0.5 text-sm uppercase tracking-[0.2em] text-[#4e664a]">
             2026
           </p>
         </div>
@@ -470,7 +468,7 @@ function Home({ animateReveal }) {
       </div>
 
       {/* Thứ */}
-      <div className="mt-6 grid grid-cols-7 gap-1 text-[9px] uppercase tracking-wider text-[#9aa393]">
+      <div className="mt-6 grid grid-cols-7 gap-1 text-sm uppercase tracking-wider text-[#4f6552]">
         <div>CN</div>
         <div>T2</div>
         <div>T3</div>
@@ -556,11 +554,11 @@ function Home({ animateReveal }) {
   </div>
 </section>
 {/* ================= ĐỊA ĐIỂM & LỊCH TRÌNH ================= */}
-<section id="dia-diem" tabIndex={-1} className="invitation-anchor relative bg-[#f7f0e8]/85 px-5 py-16 mt-3">
+<section id="dia-diem" tabIndex={-1} className="invitation-anchor relative">
   <div className="mx-auto max-w-[550px] text-center ">
 
     {/* ================= ĐỊA ĐIỂM ================= */}
-    <p className="text-[10px] uppercase tracking-[0.28em] text-[#71825d]">
+    <p className="text-sm uppercase tracking-[0.28em] text-[#4e664a]">
       Wedding Venue
     </p>
 
@@ -568,7 +566,7 @@ function Home({ animateReveal }) {
       TIỆC CƯỚI SẼ TỔ CHỨC TẠI
     </h2>
 
-    <p className="  text-[10px] leading-5 text-[#71825d]">
+    <p className="  text-sm leading-5 text-[#4e664a]">
       Tiệc Cưới Hoàng Gia 2, Ngõ 74 P. Nguyễn Thị Định,
       Nhân Chính, Thanh Xuân, Hà Nội
     </p>
@@ -598,7 +596,7 @@ function Home({ animateReveal }) {
     {/* ================= LỊCH TRÌNH ================= */}
     <div className="mt-16">
 
-      <p className="text-[10px] uppercase tracking-[0.28em] text-[#71825d]">
+      <p className="text-sm uppercase tracking-[0.28em] text-[#4e664a]">
         Wedding Timeline
       </p>
 
@@ -631,11 +629,11 @@ function Home({ animateReveal }) {
           </div>
 
           <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#fffaf7] bg-[#31591e] shadow-sm" />
+            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
           </div>
 
           <div className="text-left">
-            <p className="text-[11px] font-medium text-[#527343]">
+            <p className="text-sm font-medium text-[#527343]">
               Đón khách
             </p>
           </div>
@@ -650,11 +648,11 @@ function Home({ animateReveal }) {
           </div>
 
           <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#fffaf7] bg-[#31591e] shadow-sm" />
+            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
           </div>
 
           <div className="text-left">
-            <p className="text-[11px] font-medium text-[#527343]">
+            <p className="text-sm font-medium text-[#527343]">
               Khai tiệc
             </p>
           </div>
@@ -669,11 +667,11 @@ function Home({ animateReveal }) {
           </div>
 
           <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#fffaf7] bg-[#31591e] shadow-sm" />
+            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
           </div>
 
           <div className="text-left">
-            <p className="text-[11px] font-medium text-[#527343]">
+            <p className="text-sm font-medium text-[#527343]">
               Rót rượu, cắt bánh
             </p>
           </div>
@@ -688,11 +686,11 @@ function Home({ animateReveal }) {
           </div>
 
           <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#fffaf7] bg-[#31591e] shadow-sm" />
+            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
           </div>
 
           <div className="text-left">
-            <p className="text-[11px] font-medium text-[#527343]">
+            <p className="text-sm font-medium text-[#527343]">
               Phục vụ món chính
             </p>
           </div>
@@ -707,11 +705,11 @@ function Home({ animateReveal }) {
           </div>
 
           <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#fffaf7] bg-[#31591e] shadow-sm" />
+            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
           </div>
 
           <div className="text-left">
-            <p className="text-[11px] font-medium text-[#527343]">
+            <p className="text-sm font-medium text-[#527343]">
               Kết thúc tiệc
             </p>
           </div>
@@ -723,11 +721,11 @@ function Home({ animateReveal }) {
   </div>
 </section>
         {/* ================= RSVP ================= */}
-       <section className="relative bg-[#fffaf7]/90 px-6 py-20 my-10">
+       <section className="relative">
           <div className="justify-center flex  ">
             <div className="text-center">
 
-              <p className="text-[10px] uppercase tracking-[0.3em] text-[#b08d57]">
+              <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">
                 RSVP
               </p>
 
@@ -735,7 +733,7 @@ function Home({ animateReveal }) {
                 Bạn sẽ đến chứ?
               </h2>
 
-              <p className="mx-auto mt-5 max-w-[300px] text-[13px] leading-7 text-gray-500">
+              <p className="mx-auto mt-5 max-w-[300px] text-base leading-7 text-[#48614f]">
                 Hãy xác nhận sự tham dự để chúng mình
                 có thể chuẩn bị chu đáo nhất.
               </p>
@@ -745,10 +743,10 @@ function Home({ animateReveal }) {
                 mt-7
                 rounded-full
                 bg-[#31591e]
-                px-8
-                py-3
-                font-serif
-                text-sm
+                px-6!
+                py-3!
+                font-semibold
+                text-base
                 text-white
                 shadow-md
                 transition
@@ -784,11 +782,11 @@ function Home({ animateReveal }) {
             Nguyễn Thu Hà
           </p>
 
-          <p className="mt-5 text-[10px] tracking-[0.25em] text-white/60">
+          <p className="mt-5 text-sm tracking-[0.25em] text-white/80">
             25 · 12 · 2026
           </p>
 
-          <p className="mt-6 text-[10px] text-white/40">
+          <p className="mt-6 text-sm text-white/75">
             Made with ❤️
           </p>
 

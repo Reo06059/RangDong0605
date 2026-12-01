@@ -1,11 +1,11 @@
 .invitation-page {
-  --invitation-paper: #f9f3e8;
+  --invitation-paper: #edf2e7;
+  --invitation-ink: #294436;
+  color: var(--invitation-ink);
   background: var(--invitation-paper);
 }
 
 .invitation-entry {
-  position: relative;
-  z-index: 31;
   padding: clamp(2.25rem, 5vw, 4.2rem) clamp(1.1rem, 5vw, 3rem) 1.25rem;
   text-align: center;
   background: var(--invitation-paper);
@@ -17,22 +17,22 @@
 }
 
 .invitation-entry__eyebrow {
-  color: #795b37;
-  font: 600 0.72rem / 1.4 system-ui, sans-serif;
+  color: #745a35;
+  font: 600 0.85rem / 1.4 system-ui, sans-serif;
   letter-spacing: 0.19em;
   text-transform: uppercase;
 }
 
 .invitation-entry h2 {
   margin: 0.65rem 0 0.85rem;
-  color: #294436;
-  font: italic 400 clamp(2rem, 4.6vw, 3.25rem) / 1.08 var(--font-serif, Georgia, serif);
+  color: var(--invitation-ink);
+  font: italic 400 clamp(2.2rem, 5vw, 3.6rem) / 1.08 var(--font-serif, Georgia, serif);
   text-wrap: balance;
 }
 
 .invitation-entry__message {
-  color: #5e5347;
-  font: 400 clamp(0.84rem, 2.4vw, 0.96rem) / 1.65 system-ui, sans-serif;
+  color: #46604c;
+  font: 400 clamp(1rem, 2.4vw, 1.12rem) / 1.65 system-ui, sans-serif;
 }
 
 .invitation-entry__message + .invitation-entry__message {
@@ -46,7 +46,7 @@
   gap: 0 0.4rem;
   max-inline-size: 32rem;
   margin: clamp(1.25rem, 3vw, 1.9rem) auto 0;
-  border-block-start: 1px solid #decfb5;
+  border-block-start: 1px solid #c4d2be;
 }
 
 .invitation-nav__link {
@@ -56,7 +56,7 @@
   padding: 0.3rem clamp(0.4rem, 2vw, 0.85rem);
   border-radius: 0.2rem;
   color: #304f3b;
-  font: 600 0.8rem / 1.4 system-ui, sans-serif;
+  font: 600 0.97rem / 1.4 system-ui, sans-serif;
   text-decoration: none;
   text-underline-offset: 0.2em;
 }
@@ -76,16 +76,16 @@
   align-items: center;
   justify-content: center;
   padding: 0.4rem 0.9rem;
-  border: 1px solid #c5b390;
+  border: 1px solid #aebfa8;
   border-radius: 999px;
   color: #304f3b;
-  background: #fffaf0;
-  font: 500 0.8rem / 1.4 system-ui, sans-serif;
+  background: #f6f8f2;
+  font: 600 0.97rem / 1.4 system-ui, sans-serif;
   text-decoration: none;
 }
 
 .invitation-link:hover {
-  background: #efe4ce;
+  background: #e2ebdc;
 }
 
 .invitation-link:focus-visible {
@@ -96,7 +96,7 @@
 .invitation-link--primary {
   margin-block-start: 1.25rem;
   border-color: #304f3b;
-  color: #fffaf0;
+  color: #f4f5eb;
   background: #304f3b;
 }
 
@@ -106,4 +106,28 @@
 
 .invitation-anchor {
   scroll-margin-block-start: 1rem;
+}
+
+.invitation-content {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.invitation-content > section {
+  border-block-start: 1px solid #cdd9c8;
+}
+
+.invitation-content > section:not(.wedding-gifts) {
+  padding: clamp(2.5rem, 6vw, 4.6rem) clamp(1rem, 4vw, 3rem);
+}
+
+.invitation-content h2 {
+  color: var(--invitation-ink);
+  font-size: clamp(2rem, 4.6vw, 3rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.invitation-content p:not(.font-serif) {
+  font-family: system-ui, sans-serif;
 }

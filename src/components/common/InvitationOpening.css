@@ -16,6 +16,16 @@ body:has(.invitation-opening) {
   position: absolute;
   inset-block: 0;
   width: calc(50% + 1px);
+  overflow: hidden;
+  background: #112c23;
+}
+
+.invitation-opening__curtain::before {
+  content: "";
+  position: absolute;
+  inset: 0 -4%;
+  transform-origin: center top;
+  animation: curtain-sway 5.2s ease-in-out infinite alternate;
   background:
     linear-gradient(180deg, #0e241d5c 0%, transparent 37%, #071810d9 100%),
     repeating-linear-gradient(
@@ -31,16 +41,35 @@ body:has(.invitation-opening) {
 .invitation-opening__curtain--left {
   inset-inline-start: 0;
   border-inline-end: 1px solid #a0804d80;
+  transform-origin: left center;
 }
 
 .invitation-opening__curtain--right {
   inset-inline-end: 0;
   border-inline-start: 1px solid #a0804d80;
-  background-position: right;
+  transform-origin: right center;
+}
+
+.invitation-opening__curtain--right::before {
+  animation-direction: alternate-reverse;
+  animation-delay: -1.3s;
+}
+
+@keyframes curtain-sway {
+  from { transform: translateX(-1.5%) skewX(-1.3deg); }
+  to { transform: translateX(1.5%) skewX(1.3deg); }
+}
+
+.invitation-opening__hearts {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
 }
 
 .invitation-opening__foreground {
   position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: safe center;
@@ -53,7 +82,7 @@ body:has(.invitation-opening) {
 
 .invitation-opening__label {
   color: #e4c78d;
-  font: 500 0.7rem / 1.4 system-ui, sans-serif;
+  font: 600 0.85rem / 1.4 system-ui, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.24em;
 }
@@ -63,10 +92,14 @@ body:has(.invitation-opening) {
   margin: 0.55rem 0 0.4rem;
   color: inherit;
   font-family: var(--font-serif, Georgia, serif);
-  font-size: clamp(2.1rem, 7vw, 4.5rem);
+  font-size: clamp(2.5rem, 7.5vw, 5.1rem);
   line-height: 1.03;
   letter-spacing: -0.025em;
   text-wrap: balance;
+}
+
+.invitation-opening__title span {
+  white-space: nowrap;
 }
 
 .invitation-opening__title em {
@@ -76,7 +109,7 @@ body:has(.invitation-opening) {
 
 .invitation-opening__date {
   color: #ece2c9;
-  font: 400 0.92rem / 1.5 Georgia, serif;
+  font: 400 1.05rem / 1.45 Georgia, serif;
 }
 
 .invitation-envelope {
@@ -192,7 +225,7 @@ body:has(.invitation-opening) {
   border: 1px solid #b1935d;
   border-radius: 999px;
   background: #102a20;
-  font: 500 0.84rem / 1.3 system-ui, sans-serif;
+  font: 600 0.98rem / 1.35 system-ui, sans-serif;
 }
 
 .invitation-envelope__action span {
@@ -215,5 +248,11 @@ body:has(.invitation-opening) {
 
   .invitation-envelope__seal {
     font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation-opening__curtain::before {
+    animation: none;
   }
 }

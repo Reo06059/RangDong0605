@@ -14,15 +14,6 @@ function HeartIcon({ color, size }) {
   );
 }
 
-/**
- * Mưa trái tim nhỏ — overlay cố định phủ toàn màn hình, rơi liên tục.
- * Đặt component này ở đâu trong cây component cũng được vì nó tự
- * "fixed inset-0" theo viewport, không phụ thuộc layout cha.
- *
- * Gợi ý: nếu muốn hiệu ứng xuất hiện ở MỌI trang (không riêng Home),
- * đặt <HeartRain /> trong MainLayout.jsx (bọc quanh <Outlet />) thay
- * vì trong từng page.
- */
 function HeartRain({ count = 18 }) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -50,7 +41,7 @@ function HeartRain({ count = 18 }) {
   if (prefersReducedMotion) return null;
 
   return (
-    <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
       {hearts.map((h) => (
         <motion.div
           key={h.id}

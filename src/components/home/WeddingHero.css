@@ -7,167 +7,97 @@
 }
 
 .wedding-hero {
-  --paper-fade-height: clamp(2.6rem, 8svh, 4.75rem);
   position: relative;
-  z-index: 1;
-  isolation: isolate;
   display: grid;
-  grid-template-rows: 1fr auto 1fr;
-  justify-items: start;
-  min-block-size: 100vh;
-  min-block-size: 100svh;
-  overflow: hidden;
-  padding: clamp(1.4rem, 6svh, 3.25rem) max(6vw, calc((100% - 67rem) / 2));
-  padding-block-end: calc(var(--paper-fade-height) + 0.55rem);
-  color: #fff6e4;
-  background: #20312b;
-}
-
-.wedding-hero__photo,
-.wedding-hero::before {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-}
-
-.wedding-hero__photo {
-  z-index: -2;
-  object-fit: cover;
-  object-position: 54% 52%;
-}
-
-.wedding-hero::before {
-  content: "";
-  z-index: -1;
-  background:
-    linear-gradient(0deg, #080e0bba, transparent 34%),
-    linear-gradient(90deg, #14231de8, #19261d85 50%, #57371b12 100%);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.8rem, 5svh, 3.6rem);
+  min-block-size: clamp(30rem, 82svh, 45rem);
+  padding: clamp(2rem, 6svh, 4rem) 1rem;
+  color: var(--invitation-ink);
+  background: var(--invitation-paper);
+  text-align: center;
 }
 
 .wedding-hero::after {
   content: "";
   position: absolute;
-  z-index: -1;
-  inset-inline: 0;
   inset-block-end: 0;
-  block-size: var(--paper-fade-height);
-  background: linear-gradient(to bottom, transparent, var(--invitation-paper));
-  pointer-events: none;
+  inset-inline: 0;
+  inline-size: min(72%, 36rem);
+  block-size: 1px;
+  margin-inline: auto;
+  background: #c4d2be;
 }
 
 .wedding-hero__copy {
-  grid-row: 2;
   max-inline-size: 100%;
-  text-align: start;
 }
 
 .wedding-hero__label {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: #f7dfad;
-  font: 500 clamp(0.67rem, 1.4vw, 0.82rem) / 1.4 system-ui, sans-serif;
+  color: #52694e;
+  font: 600 clamp(0.83rem, 1.6vw, 1rem) / 1.4 system-ui, sans-serif;
   text-transform: uppercase;
-  letter-spacing: 0.26em;
-}
-
-.wedding-hero__label::before {
-  content: "";
-  inline-size: 2.5rem;
-  block-size: 1px;
-  background: #ddbb78;
+  letter-spacing: 0.22em;
 }
 
 .wedding-hero__title {
-  display: grid;
-  gap: 0.09em;
-  margin: 0.2em 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.05em 0.18em;
+  margin: 0.18em 0 0;
   color: inherit;
-  font: italic 400 clamp(3.85rem, 10.7vw, 9.6rem) / 0.93
+  font: italic 400 clamp(3.8rem, 9.3vw, 7.7rem) / 1
     "Cormorant Garamond", Georgia, serif;
-  letter-spacing: -0.035em;
-  text-shadow: 0 0.04em 0.35em #101b15a3;
+  letter-spacing: -0.025em;
 }
 
-.wedding-hero__second {
-  padding-inline-start: 0.37em;
+.wedding-hero__title > span {
+  white-space: nowrap;
 }
 
 .wedding-hero__ampersand {
-  color: #e9c983;
-  font-size: 0.53em;
+  color: #75603b;
+  font-size: 0.65em;
 }
 
 .wedding-hero__scroll {
-  grid-row: 3;
-  align-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 0.85rem;
-  min-block-size: 44px;
-  padding: 0.3rem 0.9rem;
-  border: 1px solid #efd7a58a;
+  gap: 0.72rem;
+  min-block-size: 48px;
+  padding: 0.45rem 1.1rem;
+  border: 1px solid #344f39;
   border-radius: 999px;
-  color: inherit;
-  background: #101b15a3;
-  font: 500 0.79rem / 1.4 system-ui, sans-serif;
+  color: #f4f5eb;
+  background: #344f39;
+  font: 600 0.98rem / 1.4 system-ui, sans-serif;
   text-decoration: none;
 }
 
 .wedding-hero__scroll:hover {
-  background: #253a2ddd;
+  background: #253c2e;
 }
 
 .wedding-hero__scroll:focus-visible {
-  outline: 2px solid #f7dfad;
+  outline: 2px solid #3b5d49;
   outline-offset: 4px;
 }
 
 .wedding-hero__scroll span {
-  color: #f7dfad;
-}
-
-@media (max-width: 600px) {
-  .wedding-hero {
-    justify-items: center;
-    padding-inline: 1rem;
-  }
-
-  .wedding-hero::before {
-    background: linear-gradient(180deg, #13201930, #1320199c 40%, #101b15d9 100%);
-  }
-
-  .wedding-hero__copy {
-    text-align: center;
-  }
-
-  .wedding-hero__label {
-    justify-content: center;
-  }
-
-  .wedding-hero__label::before {
-    display: none;
-  }
-
-  .wedding-hero__title {
-    font-size: clamp(3.55rem, 14vw, 5.25rem);
-  }
-
-  .wedding-hero__second {
-    padding-inline-start: 0;
-  }
+  color: #e7d7a9;
 }
 
 @media (max-height: 480px) {
   .wedding-hero {
-    --paper-fade-height: 1.65rem;
-    row-gap: 0.75rem;
-    padding-block-start: 0.85rem;
+    gap: 1.4rem;
+    min-block-size: 86svh;
   }
 
   .wedding-hero__title {
-    font-size: clamp(3.3rem, 15svh, 5.3rem);
+    font-size: clamp(3.1rem, 16svh, 5.3rem);
   }
 }
 
