@@ -1,115 +1,173 @@
-import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 
 import MusicPlayers from "./MusicPlayers";
 import "./InvitationPlayback.css";
 
-const scrollKeys = new Set(["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "]);
-const invitationControls = ".invitation-page a, .invitation-page button";
-const initialScrollDelay = 2200;
+const idleDelay = 5000;
 const scrollPixelsPerMillisecond = 0.052;
 
-const scrollLabels = {
-  running: "Tạm dừng cuộn",
-  paused: "Cuộn tự động",
-  ended: "Cuộn lại từ đầu",
-};
-
 export default function InvitationPlayback() {
-  const reduceMotion = useReducedMotion();
-  const [mode, setMode] = useState(() => reduceMotion || window.location.hash ? "paused" : "running");
-  const firstDelay = useRef(initialScrollDelay);
+  const [scrollEnabled, setScrollEnabled] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
 
   useEffect(() => {
-    if (mode !== "running") return;
+    if (!scrollEnabled) return;
 
     const scroller = document.scrollingElement;
-    let frameId;
-    let previousTime;
+    const heldPointers = new Set();
+    let touchCount = 0;
+    let mousePosition;
+    let observedTop = scroller.scrollTop;
     let position;
+    let previousTime;
+    let timerId;
+    let frameId;
+
+    const bottom = () => scroller.scrollHeight - scroller.clientHeight;
+    const reachedEnd = () => scroller.scrollTop >= bottom() - 1;
+
+    function stop() {
+      window.clearTimeout(timerId);
+      window.cancelAnimationFrame(frameId);
+    }
+
+    function beginScroll() {
+      const ended = reachedEnd();
+      setAtEnd(ended);
+      if (ended || document.hidden) return;
+
+      position = observedTop = scroller.scrollTop;
+      previousTime = undefined;
+      frameId = window.requestAnimationFrame(advance);
+    }
+
+    function waitForIdle() {
+      stop();
+      const ended = reachedEnd();
+      setAtEnd(ended);
+
+      if (!ended && !heldPointers.size && !touchCount && !document.hidden) {
+        timerId = window.setTimeout(beginScroll, idleDelay);
+      }
+    }
+
+    function observeScroll() {
+      if (scroller.scrollTop === observedTop) return;
+
+      observedTop = scroller.scrollTop;
+      waitForIdle();
+    }
 
     function advance(time) {
-      position ??= scroller.scrollTop;
+      if (scroller.scrollTop !== observedTop) {
+        observeScroll();
+        return;
+      }
+
       const elapsed = Math.min(time - (previousTime ?? time), 50);
       previousTime = time;
-
-      // Scrollbar or browser navigation can move the viewport without a wheel or touch event.
-      if (Math.abs(scroller.scrollTop - position) > 3) {
-        setMode("paused");
-        return;
-      }
-
-      const bottom = scroller.scrollHeight - scroller.clientHeight;
-      position = Math.min(bottom, position + elapsed * scrollPixelsPerMillisecond);
+      position = Math.min(bottom(), position + elapsed * scrollPixelsPerMillisecond);
       window.scrollTo({ top: position, behavior: "instant" });
+      // Instant writes also emit scroll events. Match their actual rounded position.
+      observedTop = scroller.scrollTop;
 
-      if (position >= bottom) {
-        setMode("ended");
+      if (position >= bottom()) {
+        setAtEnd(true);
         return;
       }
       frameId = window.requestAnimationFrame(advance);
     }
 
-    const timerId = window.setTimeout(() => {
-      firstDelay.current = 0;
-      frameId = window.requestAnimationFrame(advance);
-    }, firstDelay.current);
-
-    function pause() {
-      firstDelay.current = 0;
-      window.clearTimeout(timerId);
-      window.cancelAnimationFrame(frameId);
-      setMode("paused");
+    function onActivity(event) {
+      if (event.isTrusted) waitForIdle();
     }
 
-    function pauseForInvitationControl(event) {
-      if (event.target instanceof Element && event.target.closest(invitationControls)) {
-        pause();
-      }
+    function onPointerMove(event) {
+      if (!event.isTrusted || event.pointerType === "touch") return;
+      if (event.buttons === 0) heldPointers.delete(event.pointerId);
+      if (mousePosition?.x === event.clientX && mousePosition.y === event.clientY) return;
+
+      mousePosition = { x: event.clientX, y: event.clientY };
+      waitForIdle();
     }
 
-    function pauseForScrollKey(event) {
-      if (!scrollKeys.has(event.key) || event.defaultPrevented) return;
-      if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea, [contenteditable]")) return;
-      pause();
+    function onPointerDown(event) {
+      if (!event.isTrusted || event.pointerType === "touch") return;
+      heldPointers.add(event.pointerId);
+      waitForIdle();
     }
 
-    window.addEventListener("wheel", pause, { passive: true });
-    window.addEventListener("touchmove", pause, { passive: true });
-    window.addEventListener("keydown", pauseForScrollKey);
-    document.addEventListener("click", pauseForInvitationControl, true);
-    document.addEventListener("focusin", pauseForInvitationControl);
+    function onPointerRelease(event) {
+      if (!event.isTrusted || event.pointerType === "touch") return;
+      heldPointers.delete(event.pointerId);
+      waitForIdle();
+    }
+
+    function onTouch(event) {
+      if (!event.isTrusted) return;
+      touchCount = event.touches.length;
+      waitForIdle();
+    }
+
+    function onVisibilityChange() {
+      heldPointers.clear();
+      touchCount = 0;
+      waitForIdle();
+    }
+
+    const listeners = [
+      ["scroll", observeScroll],
+      ["pointermove", onPointerMove],
+      ["pointerdown", onPointerDown],
+      ["pointerup", onPointerRelease],
+      ["pointercancel", onPointerRelease],
+      ["touchstart", onTouch],
+      ["touchmove", onTouch],
+      ["touchend", onTouch],
+      ["touchcancel", onTouch],
+      ["wheel", onActivity],
+      ["keydown", onActivity],
+      ["click", onActivity],
+    ];
+
+    for (const [type, listener] of listeners) {
+      window.addEventListener(type, listener, { capture: true, passive: true });
+    }
+    window.addEventListener("blur", onVisibilityChange);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    beginScroll();
 
     return () => {
-      window.clearTimeout(timerId);
-      window.cancelAnimationFrame(frameId);
-      window.removeEventListener("wheel", pause);
-      window.removeEventListener("touchmove", pause);
-      window.removeEventListener("keydown", pauseForScrollKey);
-      document.removeEventListener("click", pauseForInvitationControl, true);
-      document.removeEventListener("focusin", pauseForInvitationControl);
+      stop();
+      for (const [type, listener] of listeners) {
+        window.removeEventListener(type, listener, true);
+      }
+      window.removeEventListener("blur", onVisibilityChange);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [mode]);
+  }, [scrollEnabled]);
+
+  const canReplay = scrollEnabled && atEnd;
 
   function toggleScroll() {
-    firstDelay.current = 0;
-    if (mode === "running") {
-      setMode("paused");
+    if (canReplay) {
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
-    const scroller = document.scrollingElement;
-    if (scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - 1) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-    setMode("running");
+    setScrollEnabled(enabled => !enabled);
   }
 
   return (
     <div className="invitation-playback" role="group" aria-label="Cuộn trang và nhạc nền">
-      <button className="invitation-playback__button" type="button" onClick={toggleScroll}>
-        <span aria-hidden="true">{mode === "running" ? "‖" : "↓"}</span>
-        {scrollLabels[mode]}
+      <button
+        className="invitation-playback__button"
+        type="button"
+        aria-pressed={canReplay ? undefined : scrollEnabled}
+        onClick={toggleScroll}
+      >
+        <span aria-hidden="true">{canReplay ? "↑" : "↓"}</span>
+        {canReplay ? "Cuộn lại từ đầu" : "Cuộn tự động"}
       </button>
       <MusicPlayers />
     </div>
