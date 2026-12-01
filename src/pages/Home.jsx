@@ -1,6 +1,7 @@
 import Hero from "../components/home/Hero";
 import WeddingHero from "../components/home/WeddingHero";
 import WeddingGifts from "../components/home/WeddingGifts";
+import HeartRain from "../components/common/HeartRain";
 import { useState } from "react";
 import "../components/home/InvitationLinks.css";
 
@@ -13,6 +14,9 @@ function Home({ animateReveal }) {
   return (
     <main className="invitation-page relative min-h-screen w-full overflow-x-hidden">
       <WeddingHero animateReveal={animateReveal} />
+      <div className="pointer-events-none fixed inset-0 z-30" aria-hidden="true">
+        <HeartRain count={14} />
+      </div>
 
       <section
         id="noi-dung-thiep"
