@@ -1,0 +1,163 @@
+.invitation-opening::before,
+.invitation-opening::after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  inset-block: 0;
+  width: 50%;
+  pointer-events: none;
+  background: linear-gradient(150deg, #253f26, #0e2413 75%);
+  animation: invitation-reveal 850ms cubic-bezier(0.65, 0.05, 0.36, 1) both;
+}
+
+.invitation-opening::before {
+  inset-inline-start: 0;
+  border-inline-end: 1px solid #9c8050;
+  --reveal-offset: -101%;
+}
+
+.invitation-opening::after {
+  inset-inline-end: 0;
+  border-inline-start: 1px solid #9c8050;
+  --reveal-offset: 101%;
+}
+
+@keyframes invitation-reveal {
+  to {
+    transform: translateX(var(--reveal-offset));
+    visibility: hidden;
+  }
+}
+
+.invitation-opening__card-content {
+  padding: clamp(1rem, 4svh, 2rem) 1.25rem;
+}
+
+.invitation-opening__names {
+  display: grid;
+  gap: 0.3rem;
+  margin: 1.2rem 0 0.35rem;
+  color: #31591e;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: clamp(2.15rem, 7vw, 3.35rem);
+  line-height: 1;
+}
+
+.invitation-opening__names-accent {
+  color: #8b6b3b;
+  font-size: 0.48em;
+  font-style: italic;
+}
+
+.invitation-opening__action {
+  min-height: 44px;
+  padding: 0.42rem 1.25rem;
+}
+
+.wedding-ring {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.wedding-ring__control {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: clamp(7rem, 38vw, 10.5rem);
+  height: clamp(4.5rem, 19svh, 7.6rem);
+  border-radius: 0.75rem;
+  perspective: 24rem;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.wedding-ring__control::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 51% 80%, #82664655, transparent 44%),
+    radial-gradient(ellipse at 50% 42%, #fef0cb, transparent 66%);
+  pointer-events: none;
+}
+
+.wedding-ring__control[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.wedding-ring__control:focus-visible {
+  outline: 2px solid #31591e;
+  outline-offset: 2px;
+}
+
+.wedding-ring__band {
+  display: grid;
+  width: min(65%, 15svh);
+  aspect-ratio: 1;
+  pointer-events: none;
+  transform: rotateZ(-28deg) rotateX(var(--tilt)) rotateY(var(--turn));
+  transform-style: preserve-3d;
+  transition: transform 150ms ease-out;
+}
+
+.wedding-ring__control[data-dragging="true"] .wedding-ring__band {
+  transition: none;
+}
+
+.wedding-ring__layer {
+  grid-area: 1 / 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 15deg,
+    #8c5627,
+    #d5a45e 35deg,
+    #fff2c7 64deg,
+    #c48c43 112deg,
+    #713c16 148deg,
+    #b77832 192deg,
+    #f7d38e 235deg,
+    #fff0ba 260deg,
+    #a16b34 305deg,
+    #8c5627
+  );
+  mask-image: radial-gradient(
+    circle,
+    transparent calc(51% + var(--bevel)),
+    #000 calc(52% + var(--bevel)) calc(70% - var(--bevel)),
+    transparent calc(71% - var(--bevel))
+  );
+  transform: translateZ(var(--depth));
+}
+
+.wedding-ring__layer:first-child,
+.wedding-ring__layer:last-child {
+  background: conic-gradient(
+    from 15deg,
+    #b87e41,
+    #ffecbb 39deg,
+    #f9dfa5 65deg,
+    #94602e 128deg,
+    #bf8c4f 174deg,
+    #ffe4a2 222deg,
+    #fff6d9 252deg,
+    #aa6f34 314deg,
+    #b87e41
+  );
+}
+
+.wedding-ring__hint {
+  color: #566248;
+  font: 0.75rem/1.4 system-ui, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation-opening::before,
+  .invitation-opening::after {
+    display: none;
+  }
+
+  .wedding-ring__band {
+    transition: none;
+  }
+}

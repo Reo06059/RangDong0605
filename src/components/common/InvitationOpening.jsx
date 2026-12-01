@@ -1,5 +1,8 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+
+import WeddingRing from "./WeddingRing";
+import "./InvitationOpening.css";
 
 /* =========================================================
    HOA
@@ -732,9 +735,14 @@ function BloomOpening({ onComplete }) {
 ========================================================= */
 function InvitationOpening({ onOpen }) {
   const [isOpening, setIsOpening] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   const handleOpen = () => {
     if (isOpening) return;
+    if (reduceMotion) {
+      onOpen();
+      return;
+    }
     setIsOpening(true);
   };
 
@@ -744,6 +752,7 @@ function InvitationOpening({ onOpen }) {
         <motion.div
           key="invitation"
           className="
+            invitation-opening
             fixed
             inset-0
             z-[9999]
@@ -753,13 +762,13 @@ function InvitationOpening({ onOpen }) {
             overflow-hidden
             bg-[#102b05]
           "
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.45 }}
         >
           {/* MƯA LÁ RƠI */}
-          <FallingLeaves />
+          {!reduceMotion && <FallingLeaves />}
 
           {/* ÁNH SÁNG NỀN */}
           <motion.div
@@ -780,11 +789,10 @@ function InvitationOpening({ onOpen }) {
               md:h-[420px]
               md:w-[420px]
             "
-            animate={{
-              scale: [1, 1.08, 1],
-              opacity: [0.2, 0.35, 0.2],
-            }}
-            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            animate={reduceMotion
+              ? { opacity: 0.3 }
+              : { scale: [1, 1.08, 1], opacity: [0.2, 0.35, 0.2] }}
+            transition={reduceMotion ? undefined : { duration: 4, repeat: Infinity, ease: "easeInOut" }}
             style={{ filter: "blur(50px)" }}
           />
 
@@ -802,12 +810,13 @@ function InvitationOpening({ onOpen }) {
               w-[calc(100%-32px)]
               max-w-[480px]
               max-h-[92svh]
-              overflow-hidden
+              overflow-x-hidden
+              overflow-y-auto
               rounded-xl
               bg-[#f5f1e9]
               shadow-[0_20px_70px_rgba(0,0,0,0.45)]
             "
-            initial={{ scale: 0.92, opacity: 0, y: 20 }}
+            initial={reduceMotion ? false : { scale: 0.92, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 1.08, opacity: 0, filter: "blur(7px)" }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
@@ -817,86 +826,22 @@ function InvitationOpening({ onOpen }) {
 
             <div
               className="
+                invitation-opening__card-content
                 relative
                 z-20
                 flex
                 flex-col
                 items-center
                 justify-center
-                px-6
-                py-7
                 text-center
-                sm:px-8
-                sm:py-8
               "
             >
-              {/* TRÁI TIM */}
-              <motion.div
-                className="
-                mt-3
-                  flex
-                  h-[46px]
-                  w-[46px]
-                  items-center
-                  justify-center
-                  rounded-full
-                  bg-[#174d08]
-                  text-xl
-                  text-white
-                  sm:h-[54px]
-                  sm:w-[54px]
-                  sm:text-2xl
-                "
-                animate={{
-                  scale: [1, 1.08, 1],
-                  boxShadow: [
-                    "0 8px 25px rgba(23,77,8,.35)",
-                    "0 8px 40px rgba(23,77,8,.55)",
-                    "0 8px 25px rgba(23,77,8,.35)",
-                  ],
-                }}
-                transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-              >
-                ♥
-              </motion.div>
+              <WeddingRing />
 
-              {/* TÊN CHÚ RỂ */}
-              <h1
-                className="
-                  mt-3
-                  font-serif
-                  text-2xl
-                  font-medium
-                  leading-none
-                  tracking-wide
-                  !text-[#31591e]
-                  sm:mt-2
-                  sm:text-3xl
-                  md:text-4xl
-                "
-              >
-                Minh Quân
-              </h1>
-
-              {/* & */}
-              <p className=" font-serif text-lg !text-[#31591e] sm:text-xl">
-                &
-              </p>
-
-              {/* TÊN CÔ DÂU */}
-              <h1
-                className="
-                  font-serif
-                  text-2xl
-                  font-medium
-                  leading-none
-                  tracking-wide
-                  !text-[#31591e]
-                  sm:text-3xl
-                  md:text-4xl
-                "
-              >
-                Thu Hà
+              <h1 className="invitation-opening__names">
+                <span>Minh Quân</span>
+                <span className="invitation-opening__names-accent">&amp;</span>
+                <span>Thu Hà</span>
               </h1>
 
               {/* TRANG TRÍ */}
@@ -923,6 +868,7 @@ function InvitationOpening({ onOpen }) {
                 type="button"
                 onClick={handleOpen}
                 className="
+                  invitation-opening__action
                   relative
                   my-3
                   overflow-hidden
@@ -930,42 +876,40 @@ function InvitationOpening({ onOpen }) {
                   border
                   border-[#d6c99f]
                   bg-[#285f0e]
-                  px-6
-                  py-2
                   font-serif
                   text-sm
                   text-white
                   shadow-[0_8px_20px_rgba(40,95,14,0.35)]
                   sm:mt-5
-                  sm:px-8
-                  sm:py-2.5
                   sm:text-base
                 "
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={reduceMotion ? undefined : { scale: 1.05 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.95 }}
               >
-                <motion.div
-                  className="
-                    pointer-events-none
-                    absolute
-                    left-[-30%]
-                    top-0
-                    h-full
-                    w-[30%]
-                    skew-x-[-25deg]
-                    bg-gradient-to-r
-                    from-transparent
-                    via-white/40
-                    to-transparent
-                  "
-                  animate={{ x: ["-120%", "450%"] }}
-                  transition={{
-                    duration: 2.2,
-                    repeat: Infinity,
-                    ease: "linear",
-                    repeatDelay: 0.3,
-                  }}
-                />
+                {!reduceMotion && (
+                  <motion.div
+                    className="
+                      pointer-events-none
+                      absolute
+                      left-[-30%]
+                      top-0
+                      h-full
+                      w-[30%]
+                      skew-x-[-25deg]
+                      bg-gradient-to-r
+                      from-transparent
+                      via-white/40
+                      to-transparent
+                    "
+                    animate={{ x: ["-120%", "450%"] }}
+                    transition={{
+                      duration: 2.2,
+                      repeat: Infinity,
+                      ease: "linear",
+                      repeatDelay: 0.3,
+                    }}
+                  />
+                )}
                 <span className="relative z-10 whitespace-nowrap ">
                   ❧ &nbsp; Mở thiệp &nbsp; ❧
                 </span>
