@@ -1,0 +1,47 @@
+.invitation-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.38rem 0.65rem;
+  padding: 0.8rem 0.6rem;
+  border-block-end: 1px solid #e1d6c0;
+  background: #fbf3e4;
+}
+
+.invitation-link {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #c5b390;
+  border-radius: 999px;
+  color: #304f3b;
+  background: #fffaf0;
+  font: 500 0.8rem / 1.4 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+.invitation-link:hover {
+  background: #efe4ce;
+}
+
+.invitation-link:focus-visible {
+  outline: 2px solid #3b5d49;
+  outline-offset: 3px;
+}
+
+.invitation-link--primary {
+  margin-block-start: 1.25rem;
+  border-color: #304f3b;
+  color: #fffaf0;
+  background: #304f3b;
+}
+
+.invitation-link--primary:hover {
+  background: #253c2e;
+}
+
+.invitation-anchor {
+  scroll-margin-block-start: 1rem;
+}
