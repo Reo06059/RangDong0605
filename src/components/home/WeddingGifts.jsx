@@ -1,48 +1,57 @@
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useInView } from "framer-motion";
 
 import weddingGifts from "../../data/weddingGifts";
 import "./WeddingGifts.css";
 
 function GiftEnvelope({ side, label, qrImage }) {
+  const cardId = useId();
+  const [isOpen, setIsOpen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <details className="gift-envelope" data-side={side}>
-      <summary className="gift-envelope__summary">
-        <span className="gift-envelope__art" aria-hidden="true">
-          <span className="gift-envelope__paper" />
-          <span className="gift-envelope__pocket" />
-          <span className="gift-envelope__flap" />
-          <span className="gift-envelope__seal">♥</span>
-        </span>
-        <span className="gift-envelope__label">{label}</span>
-        <span className="gift-envelope__action gift-envelope__action--closed">
-          Mở bao lì xì
-        </span>
-        <span className="gift-envelope__action gift-envelope__action--open">
-          Đóng bao lì xì
-        </span>
-      </summary>
-      <div className="gift-envelope__card">
-        {!imageFailed ? (
-          <>
-            <img
-              className="gift-envelope__qr"
-              src={qrImage}
-              alt={`Mã QR minh họa ${label.toLowerCase()}`}
-              width={259}
-              height={259}
-              loading="lazy"
-              onError={() => setImageFailed(true)}
-            />
-            <p>Mã minh họa</p>
-          </>
-        ) : (
-          <p>Ảnh QR minh họa chưa tải được.</p>
-        )}
+    <div className="gift-envelope" data-side={side} data-open={isOpen}>
+      <div className="gift-envelope__stage">
+        <div className="gift-envelope__art">
+          <span className="gift-envelope__back" aria-hidden="true" />
+          <div className="gift-envelope__card" id={cardId} aria-hidden={!isOpen}>
+            {!imageFailed ? (
+              <>
+                <img
+                  className="gift-envelope__qr"
+                  src={qrImage}
+                  alt={`Mã QR minh họa ${label.toLowerCase()}`}
+                  width={259}
+                  height={259}
+                  loading="lazy"
+                  onError={() => setImageFailed(true)}
+                />
+                <p>Mã minh họa</p>
+              </>
+            ) : (
+              <p>Ảnh QR minh họa chưa tải được.</p>
+            )}
+          </div>
+          <div className="gift-envelope__front" aria-hidden="true">
+            <span className="gift-envelope__pocket" />
+            <span className="gift-envelope__flap" />
+            <span className="gift-envelope__seal">♥</span>
+          </div>
+        </div>
       </div>
-    </details>
+      <button
+        className="gift-envelope__toggle"
+        type="button"
+        aria-controls={cardId}
+        aria-expanded={isOpen}
+        onClick={() => setIsOpen(open => !open)}
+      >
+        <span className="gift-envelope__label">{label}</span>
+        <span className="gift-envelope__action">
+          {isOpen ? "Đóng bao lì xì" : "Mở bao lì xì"}
+        </span>
+      </button>
+    </div>
   );
 }
 

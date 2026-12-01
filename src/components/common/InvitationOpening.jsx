@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import HeartRain from "./HeartRain";
 import { invitationCurtainTiming } from "./invitationTransition";
 import "./InvitationOpening.css";
 
@@ -34,9 +35,17 @@ const seal = {
   },
 };
 
+const hearts = {
+  open: {
+    opacity: 0,
+    transition: { duration: 0.55, delay: 0.42, ease },
+  },
+};
+
 const curtain = {
   open: (direction) => ({
     x: `${102 * direction}%`,
+    scaleX: 0.94,
     transition: { ...invitationCurtainTiming, ease },
   }),
 };
@@ -76,13 +85,17 @@ export default function InvitationOpening({ isOpening, onStart, onComplete }) {
         }}
       />
 
+      <motion.div className="invitation-opening__hearts" variants={hearts}>
+        <HeartRain count={22} />
+      </motion.div>
+
       <motion.div
         className="invitation-opening__foreground"
         variants={foreground}
       >
         <p className="invitation-opening__label">Thiệp cưới</p>
         <h1 id="invitation-cover-title" className="invitation-opening__title">
-          Minh Quân <em>&amp;</em> Thu Hà
+          <span>Minh Quân</span> <em>&amp;</em> <span>Thu Hà</span>
         </h1>
         <time className="invitation-opening__date" dateTime="2026-05-24">
           24 tháng 5, 2026

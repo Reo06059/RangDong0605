@@ -17,9 +17,9 @@
   block-size: auto;
   aspect-ratio: 1;
   object-fit: cover;
-  border: 1px solid #d7bd97;
+  border: 1px solid #bacbb4;
   border-radius: 0.3rem;
-  background: #eadfcf;
+  background: #dce6d6;
 }
 
 .couple-portraits__caption {
@@ -34,6 +34,6 @@
 
 .couple-portraits__caption p {
   margin-block-start: 0.22rem;
-  color: #5e5347;
-  font: 400 0.76rem / 1.45 system-ui, sans-serif;
+  color: #526454;
+  font: 400 0.9rem / 1.45 system-ui, sans-serif;
 }
