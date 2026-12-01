@@ -31,10 +31,12 @@ export default function InvitationPlayback() {
       window.cancelAnimationFrame(frameId);
     }
 
+    const guestIsTyping = () => document.activeElement?.matches("#loi-chuc input, #loi-chuc textarea");
+
     function beginScroll() {
       const ended = reachedEnd();
       setAtEnd(ended);
-      if (ended || document.hidden) return;
+      if (ended || document.hidden || guestIsTyping()) return;
 
       position = observedTop = scroller.scrollTop;
       previousTime = undefined;
@@ -80,6 +82,12 @@ export default function InvitationPlayback() {
 
     function onActivity(event) {
       if (event.isTrusted) waitForIdle();
+    }
+
+    function onGuestbookFocus(event) {
+      if (event.target instanceof Element && event.target.matches("#loi-chuc input, #loi-chuc textarea")) {
+        waitForIdle();
+      }
     }
 
     function onPointerMove(event) {
@@ -128,6 +136,8 @@ export default function InvitationPlayback() {
       ["wheel", onActivity],
       ["keydown", onActivity],
       ["click", onActivity],
+      ["focusin", onGuestbookFocus],
+      ["focusout", onGuestbookFocus],
     ];
 
     for (const [type, listener] of listeners) {

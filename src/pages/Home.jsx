@@ -1,6 +1,7 @@
 import Hero from "../components/home/Hero";
 import WeddingHero from "../components/home/WeddingHero";
 import WeddingGifts from "../components/home/WeddingGifts";
+import WeddingGuestbook from "../components/home/WeddingGuestbook";
 import HeartRain from "../components/common/HeartRain";
 import { useState } from "react";
 import "../components/home/InvitationLinks.css";
@@ -42,6 +43,7 @@ function Home({ animateReveal }) {
         <nav className="invitation-nav" aria-label="Đi tới nội dung thiệp">
           <a className="invitation-nav__link" href="#loi-moi">Lời mời</a>
           <a className="invitation-nav__link" href="#dia-diem">Địa điểm</a>
+          <a className="invitation-nav__link" href="#loi-chuc">Gửi lời chúc</a>
           <a className="invitation-nav__link" href="#mung-cuoi">Mừng cưới</a>
         </nav>
       </section>
@@ -768,6 +770,8 @@ function Home({ animateReveal }) {
 
         </section>
 
+
+        <WeddingGuestbook />
 
         <WeddingGifts />
 
