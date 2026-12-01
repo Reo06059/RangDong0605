@@ -1,11 +1,13 @@
 import Hero from "../components/home/Hero";
+import WeddingHero from "../components/home/WeddingHero";
 import HeartRain from "../components/common/HeartRain";
 import PageBackground from "../components/common/PageBackground";
 import { useState } from "react";
-function Home() {
+function Home({ animateReveal }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   return (
-    <div className="relative flex min-h-screen w-screen justify-center overflow-x-hidden bg-[#fffaf7]">
+    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#fffaf7]">
+      <WeddingHero animateReveal={animateReveal} />
 
       {/* Background toàn màn hình */}
       <PageBackground src="https://images.pexels.com/photos/37670589/pexels-photo-37670589.jpeg" />
@@ -13,11 +15,11 @@ function Home() {
       {/* Mưa trái tim */}
       <HeartRain count={14} />
 
-      {/* ================= KHUNG THIỆP =================
-          canh giữa bằng flex ở div cha (justify-center) thay vì chỉ
-          dựa vào mx-auto — chắc chắn không lệch trái dù ancestor
-          bên ngoài (App.jsx / index.css) có vấn đề về width hay không */}
-      <main className="relative z-10 w-full max-w-[1020px] min-h-screen bg-[#fffaf7] text-[#4a3b36] shadow-2xl">
+      <div
+        id="noi-dung-thiep"
+        tabIndex={-1}
+        className="relative z-10 mx-auto min-h-screen w-full max-w-[1020px] bg-[#fffaf7] text-[#4a3b36] shadow-2xl"
+      >
 
         {/* ================= HERO ================= */}
         <section className="relative">
@@ -815,9 +817,9 @@ function Home() {
 
         </footer>
 
-      </main>
+      </div>
 
-    </div>
+    </main>
   );
 }
 
