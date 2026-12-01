@@ -25,19 +25,21 @@ function GiftEnvelope({ side, label, qrImage }) {
         </span>
       </summary>
       <div className="gift-envelope__card">
-        {qrImage && !imageFailed ? (
+        {!imageFailed ? (
           <>
             <img
               className="gift-envelope__qr"
               src={qrImage}
-              alt={`Mã QR chuyển khoản mừng cưới ${label.toLowerCase()}`}
+              alt={`Mã QR minh họa ${label.toLowerCase()}`}
+              width={259}
+              height={259}
               loading="lazy"
               onError={() => setImageFailed(true)}
             />
-            <p>Mở ứng dụng ngân hàng để quét mã.</p>
+            <p>Mã minh họa</p>
           </>
         ) : (
-          <p>{imageFailed ? "Mã QR chưa tải được." : "Mã QR chưa được cập nhật."}</p>
+          <p>Ảnh QR minh họa chưa tải được.</p>
         )}
       </div>
     </details>
