@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -6,24 +6,34 @@ import MainLayout from "./layouts/MainLayout";
 import InvitationOpening from "./components/common/InvitationOpening";
 
 function App() {
-  const [isOpened, setIsOpened] = useState(false);
+  const [phase, setPhase] = useState("cover");
+  const contentRef = useRef(null);
 
-  // Chưa mở thiệp
-  if (!isOpened) {
-    return (
-      <InvitationOpening
-        onOpen={() => setIsOpened(true)}
-      />
-    );
-  }
+  useEffect(() => {
+    if (phase === "open") {
+      contentRef.current?.focus({ preventScroll: true });
+    }
+  }, [phase]);
 
-  // Đã mở thiệp → mới render Home
   return (
-    <Routes>
-      <Route element={<MainLayout />}>
-        <Route path="/" element={<Home />} />
-      </Route>
-    </Routes>
+    <>
+      {phase !== "cover" && (
+        <div ref={contentRef} tabIndex={-1} inert={phase !== "open"}>
+          <Routes>
+            <Route element={<MainLayout />}>
+              <Route path="/" element={<Home />} />
+            </Route>
+          </Routes>
+        </div>
+      )}
+      {phase !== "open" && (
+        <InvitationOpening
+          isOpening={phase === "opening"}
+          onStart={() => setPhase("opening")}
+          onComplete={() => setPhase("open")}
+        />
+      )}
+    </>
   );
 }
 

@@ -1,163 +1,219 @@
-.invitation-opening::before,
-.invitation-opening::after {
-  content: "";
-  position: absolute;
-  z-index: 30;
-  inset-block: 0;
-  width: 50%;
-  pointer-events: none;
-  background: linear-gradient(150deg, #253f26, #0e2413 75%);
-  animation: invitation-reveal 850ms cubic-bezier(0.65, 0.05, 0.36, 1) both;
+body:has(.invitation-opening) {
+  overflow: hidden;
 }
 
-.invitation-opening::before {
-  inset-inline-start: 0;
-  border-inline-end: 1px solid #9c8050;
-  --reveal-offset: -101%;
-}
-
-.invitation-opening::after {
-  inset-inline-end: 0;
-  border-inline-start: 1px solid #9c8050;
-  --reveal-offset: 101%;
-}
-
-@keyframes invitation-reveal {
-  to {
-    transform: translateX(var(--reveal-offset));
-    visibility: hidden;
-  }
-}
-
-.invitation-opening__card-content {
-  padding: clamp(1rem, 4svh, 2rem) 1.25rem;
-}
-
-.invitation-opening__names {
+.invitation-opening {
+  position: fixed;
+  z-index: 9999;
+  inset: 0;
+  isolation: isolate;
   display: grid;
-  gap: 0.3rem;
-  margin: 1.2rem 0 0.35rem;
-  color: #31591e;
+  overflow: hidden;
+  color: #f6edda;
+}
+
+.invitation-opening__curtain {
+  position: absolute;
+  inset-block: 0;
+  width: calc(50% + 1px);
+  background:
+    linear-gradient(180deg, #0e241d5c 0%, transparent 37%, #071810d9 100%),
+    repeating-linear-gradient(
+      90deg,
+      #102c23 0%,
+      #234637 4%,
+      #294b3d 5%,
+      #142f25 8%,
+      #0c241c 11%
+    );
+}
+
+.invitation-opening__curtain--left {
+  inset-inline-start: 0;
+  border-inline-end: 1px solid #a0804d80;
+}
+
+.invitation-opening__curtain--right {
+  inset-inline-end: 0;
+  border-inline-start: 1px solid #a0804d80;
+  background-position: right;
+}
+
+.invitation-opening__foreground {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: safe center;
+  justify-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(1rem, 4svh, 2.5rem) 1rem;
+  text-align: center;
+}
+
+.invitation-opening__label {
+  color: #e4c78d;
+  font: 500 0.7rem / 1.4 system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.24em;
+}
+
+.invitation-opening__title {
+  max-width: 20ch;
+  margin: 0.55rem 0 0.4rem;
+  color: inherit;
   font-family: var(--font-serif, Georgia, serif);
-  font-size: clamp(2.15rem, 7vw, 3.35rem);
-  line-height: 1;
+  font-size: clamp(2.1rem, 7vw, 4.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
 }
 
-.invitation-opening__names-accent {
-  color: #8b6b3b;
-  font-size: 0.48em;
-  font-style: italic;
+.invitation-opening__title em {
+  color: #e4c78d;
+  font-size: 0.76em;
 }
 
-.invitation-opening__action {
-  min-height: 44px;
-  padding: 0.42rem 1.25rem;
+.invitation-opening__date {
+  color: #ece2c9;
+  font: 400 0.92rem / 1.5 Georgia, serif;
 }
 
-.wedding-ring {
+.invitation-envelope {
   display: grid;
   justify-items: center;
-  gap: 0.15rem;
+  gap: 0.85rem;
+  margin-block-start: clamp(1rem, 5svh, 2.15rem);
+  border-radius: 0.25rem;
+  color: inherit;
+  cursor: pointer;
 }
 
-.wedding-ring__control {
-  display: grid;
+.invitation-envelope:focus-visible {
+  outline: 2px solid #f2d197;
+  outline-offset: 8px;
+}
+
+.invitation-envelope[aria-disabled="true"] {
+  cursor: default;
+}
+
+.invitation-envelope__paper {
   position: relative;
-  place-items: center;
-  width: clamp(7rem, 38vw, 10.5rem);
-  height: clamp(4.5rem, 19svh, 7.6rem);
-  border-radius: 0.75rem;
-  perspective: 24rem;
-  touch-action: pan-y;
-  cursor: grab;
+  isolation: isolate;
+  display: block;
+  inline-size: min(27rem, 82vw, 67svh);
+  aspect-ratio: 1.6;
+  perspective: 55rem;
+  border: 1px solid #dcc498;
+  border-radius: 0.3rem;
+  background:
+    repeating-linear-gradient(120deg, #84623608 0 1px, transparent 1px 5px),
+    linear-gradient(138deg, #f9edce, #e5cda3);
+  box-shadow: 0 1.25rem 2.5rem #07150fb0;
 }
 
-.wedding-ring__control::before {
+.invitation-envelope__letter {
+  position: absolute;
+  inset: 7% 9% 5%;
+  border: 1px solid #d2b793;
+  border-radius: 0.15rem;
+  background: #fcf5e5;
+  box-shadow: inset 0 0 0 0.3rem #fcf5e5, inset 0 0 0 0.35rem #d4bb8e;
+}
+
+.invitation-envelope__pocket {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(155deg, #fff5dc, #e9d4a8);
+  clip-path: polygon(0 0, 50% 59%, 100% 0, 100% 100%, 0 100%);
+}
+
+.invitation-envelope__pocket::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(169deg, #dfc390, #f9ebcd 82%);
+  clip-path: polygon(0 100%, 50% 43%, 100% 100%);
+}
+
+.invitation-envelope__flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 65%;
+  transform-origin: top center;
+  filter: drop-shadow(0 0.25rem 0.2rem #7c593536);
+}
+
+.invitation-envelope__flap::before {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 51% 80%, #82664655, transparent 44%),
-    radial-gradient(ellipse at 50% 42%, #fef0cb, transparent 66%);
-  pointer-events: none;
+    repeating-linear-gradient(120deg, #8462360b 0 1px, transparent 1px 5px),
+    linear-gradient(161deg, #fff5dc, #ead6ad 78%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 
-.wedding-ring__control[data-dragging="true"] {
-  cursor: grabbing;
-}
-
-.wedding-ring__control:focus-visible {
-  outline: 2px solid #31591e;
-  outline-offset: 2px;
-}
-
-.wedding-ring__band {
-  display: grid;
-  width: min(65%, 15svh);
+.invitation-envelope__seal {
+  position: absolute;
+  inset-block-start: 65%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.13em;
+  inline-size: 20%;
   aspect-ratio: 1;
-  pointer-events: none;
-  transform: rotateZ(-28deg) rotateX(var(--tilt)) rotateY(var(--turn));
-  transform-style: preserve-3d;
-  transition: transform 150ms ease-out;
+  border: 2px solid #bb9f67;
+  border-radius: 47% 54% 49% 53% / 54% 49% 53% 47%;
+  color: #f6dfa5;
+  background: radial-gradient(circle at 33% 22%, #5d7854, #254438 63%, #152e26);
+  box-shadow:
+    0 0.3rem 0.65rem #48361f60,
+    inset 0 0 0 0.18rem #2d4c3c,
+    inset 0 0 0 0.22rem #997b4b;
+  font: italic clamp(0.9rem, 4vw, 1.8rem) / 1 Georgia, serif;
 }
 
-.wedding-ring__control[data-dragging="true"] .wedding-ring__band {
-  transition: none;
+.invitation-envelope__seal span {
+  font-size: 0.62em;
 }
 
-.wedding-ring__layer {
-  grid-area: 1 / 1;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 15deg,
-    #8c5627,
-    #d5a45e 35deg,
-    #fff2c7 64deg,
-    #c48c43 112deg,
-    #713c16 148deg,
-    #b77832 192deg,
-    #f7d38e 235deg,
-    #fff0ba 260deg,
-    #a16b34 305deg,
-    #8c5627
-  );
-  mask-image: radial-gradient(
-    circle,
-    transparent calc(51% + var(--bevel)),
-    #000 calc(52% + var(--bevel)) calc(70% - var(--bevel)),
-    transparent calc(71% - var(--bevel))
-  );
-  transform: translateZ(var(--depth));
+.invitation-envelope__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  padding: 0.25rem 0.95rem;
+  border: 1px solid #b1935d;
+  border-radius: 999px;
+  background: #102a20;
+  font: 500 0.84rem / 1.3 system-ui, sans-serif;
 }
 
-.wedding-ring__layer:first-child,
-.wedding-ring__layer:last-child {
-  background: conic-gradient(
-    from 15deg,
-    #b87e41,
-    #ffecbb 39deg,
-    #f9dfa5 65deg,
-    #94602e 128deg,
-    #bf8c4f 174deg,
-    #ffe4a2 222deg,
-    #fff6d9 252deg,
-    #aa6f34 314deg,
-    #b87e41
-  );
+.invitation-envelope__action span {
+  color: #e4c78d;
 }
 
-.wedding-ring__hint {
-  color: #566248;
-  font: 0.75rem/1.4 system-ui, sans-serif;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .invitation-opening::before,
-  .invitation-opening::after {
-    display: none;
+@media (max-height: 430px) {
+  .invitation-opening__title {
+    font-size: clamp(1.7rem, 7svh, 2.3rem);
   }
 
-  .wedding-ring__band {
-    transition: none;
+  .invitation-envelope {
+    gap: 0.4rem;
+    margin-block-start: 0.75rem;
+  }
+
+  .invitation-envelope__paper {
+    inline-size: min(82vw, 52svh);
+  }
+
+  .invitation-envelope__seal {
+    font-size: 0.95rem;
   }
 }
