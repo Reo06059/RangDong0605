@@ -1,8 +1,15 @@
 import Hero from "../components/home/Hero";
 import WeddingHero from "../components/home/WeddingHero";
+import WeddingGifts from "../components/home/WeddingGifts";
 import HeartRain from "../components/common/HeartRain";
 import PageBackground from "../components/common/PageBackground";
 import { useState } from "react";
+import "../components/home/InvitationLinks.css";
+
+const venueQuery = encodeURIComponent(
+  "Trung Tâm Sự Kiện Và Tiệc Cưới Hoàng Gia 2, Ngõ 74 Nguyễn Thị Định, Thanh Xuân, Hà Nội",
+);
+
 function Home({ animateReveal }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   return (
@@ -21,6 +28,12 @@ function Home({ animateReveal }) {
         className="relative z-10 mx-auto min-h-screen w-full max-w-[1020px] bg-[#fffaf7] text-[#4a3b36] shadow-2xl"
       >
 
+        <nav className="invitation-nav" aria-label="Đi tới nội dung thiệp">
+          <a className="invitation-link" href="#loi-moi">Lời mời</a>
+          <a className="invitation-link" href="#dia-diem">Địa điểm</a>
+          <a className="invitation-link" href="#mung-cuoi">Mừng cưới</a>
+        </nav>
+
         {/* ================= HERO ================= */}
         <section className="relative">
           <Hero />
@@ -28,7 +41,7 @@ function Home({ animateReveal }) {
 
 
         {/* ================= INVITATION ================= */}
-        <section className="relative bg-[#fffaf7]/90 px-6 py-14 ">
+        <section id="loi-moi" tabIndex={-1} className="invitation-anchor relative bg-[#fffaf7]/90 px-6 py-14">
           <div className="justify-center flex ">
             <div className=" my-4 max-w-[570px] text-center">
 
@@ -564,7 +577,7 @@ function Home({ animateReveal }) {
   </div>
 </section>
 {/* ================= ĐỊA ĐIỂM & LỊCH TRÌNH ================= */}
-<section className="relative bg-[#f7f0e8]/85 px-5 py-16 mt-3">
+<section id="dia-diem" tabIndex={-1} className="invitation-anchor relative bg-[#f7f0e8]/85 px-5 py-16 mt-3">
   <div className="mx-auto max-w-[550px] text-center ">
 
     {/* ================= ĐỊA ĐIỂM ================= */}
@@ -585,7 +598,7 @@ function Home({ animateReveal }) {
     <div className="mx-auto mt-7 w-full max-w-[550px] overflow-hidden rounded-xl border border-[#e2e7dc] bg-white shadow-sm">
       <iframe
         title="Bản đồ địa điểm tiệc cưới"
-        src="https://www.google.com/maps?q=Trung%20T%C3%A2m%20S%E1%BB%B1%20Ki%E1%BB%87n%20V%C3%A0%20Ti%E1%BB%87c%20C%C6%B0%E1%BB%9Bi%20Ho%C3%A0ng%20Gia%202%2C%20Ng%C3%B5%2074%20Nguy%E1%BB%85n%20Th%E1%BB%8B%20%C4%90%E1%BB%8Bnh%2C%20Thanh%20Xu%C3%A2n%2C%20H%C3%A0%20N%E1%BB%99i&output=embed"
+        src={`https://www.google.com/maps?q=${venueQuery}&output=embed`}
         className="block h-[400px] w-full border-0"
         loading="lazy"
         allowFullScreen
@@ -595,27 +608,10 @@ function Home({ animateReveal }) {
 
     {/* ================= NÚT CHỈ ĐƯỜNG ================= */}
     <a
-      href="https://www.google.com/maps/search/?api=1&query=Trung%20T%C3%A2m%20S%E1%BB%B1%20Ki%E1%BB%87n%20V%C3%A0%20Ti%E1%BB%87c%20C%C6%B0%E1%BB%9Bi%20Ho%C3%A0ng%20Gia%202"
+      href={`https://www.google.com/maps/search/?api=1&query=${venueQuery}`}
       target="_blank"
-      rel="noreferrer"
-      className="
-        mt-5
-        inline-flex
-        items-center
-        justify-center
-        rounded-full
-        bg-[#31591e]
-        px-7
-        py-3
-        text-[10px]
-        font-medium
-        uppercase
-        tracking-[0.16em]
-        text-white
-        shadow-sm
-        transition
-        hover:bg-[#254616]
-      "
+      rel="noopener noreferrer"
+      className="invitation-link invitation-link--primary"
     >
       Xem bản đồ
     </a>
@@ -792,8 +788,10 @@ function Home({ animateReveal }) {
         </section>
 
 
+        <WeddingGifts />
+
         {/* ================= FOOTER ================= */}
-        <footer className="my-10 bg-[#102b05] px-6 py-12 text-center text-white">
+        <footer className="bg-[#172e25] px-6! py-10! text-center text-white">
 
           <p className="font-serif text-2xl">
             Trần Minh Quân
