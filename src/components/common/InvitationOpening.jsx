@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { invitationCurtainTiming } from "./invitationTransition";
 import "./InvitationOpening.css";
 
 const ease = [0.24, 0.7, 0.24, 1];
@@ -36,7 +37,7 @@ const seal = {
 const curtain = {
   open: (direction) => ({
     x: `${102 * direction}%`,
-    transition: { duration: 0.85, delay: 0.84, ease },
+    transition: { ...invitationCurtainTiming, ease },
   }),
 };
 
