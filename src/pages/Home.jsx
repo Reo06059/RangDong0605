@@ -2,7 +2,6 @@ import Hero from "../components/home/Hero";
 import WeddingHero from "../components/home/WeddingHero";
 import WeddingGifts from "../components/home/WeddingGifts";
 import HeartRain from "../components/common/HeartRain";
-import PageBackground from "../components/common/PageBackground";
 import { useState } from "react";
 import "../components/home/InvitationLinks.css";
 
@@ -13,59 +12,39 @@ const venueQuery = encodeURIComponent(
 function Home({ animateReveal }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
   return (
-    <main className="relative min-h-screen w-full overflow-x-hidden bg-[#fffaf7]">
+    <main className="invitation-page relative min-h-screen w-full overflow-x-hidden">
       <WeddingHero animateReveal={animateReveal} />
-
-      {/* Background toàn màn hình */}
-      <PageBackground src="https://images.pexels.com/photos/37670589/pexels-photo-37670589.jpeg" />
-
-      {/* Mưa trái tim */}
       <HeartRain count={14} />
 
-      <div
+      <section
         id="noi-dung-thiep"
         tabIndex={-1}
-        className="relative z-10 mx-auto min-h-screen w-full max-w-[1020px] bg-[#fffaf7] text-[#4a3b36] shadow-2xl"
+        className="invitation-entry"
+        aria-labelledby="invitation-heading"
       >
+        <div id="loi-moi" className="invitation-entry__text invitation-anchor" tabIndex={-1}>
+          <p className="invitation-entry__eyebrow">Trân trọng kính mời</p>
+          <h2 id="invitation-heading">Bạn đến chung vui cùng chúng tôi</h2>
+          <p className="invitation-entry__message">
+            Sau một hành trình yêu thương, chúng tôi quyết định
+            cùng nhau bước sang một chương mới của cuộc đời.
+          </p>
+          <p className="invitation-entry__message">
+            Sự hiện diện của bạn là niềm vui và là lời chúc phúc
+            ý nghĩa nhất dành cho chúng tôi.
+          </p>
+        </div>
+
+        <Hero />
 
         <nav className="invitation-nav" aria-label="Đi tới nội dung thiệp">
-          <a className="invitation-link" href="#loi-moi">Lời mời</a>
-          <a className="invitation-link" href="#dia-diem">Địa điểm</a>
-          <a className="invitation-link" href="#mung-cuoi">Mừng cưới</a>
+          <a className="invitation-nav__link" href="#loi-moi">Lời mời</a>
+          <a className="invitation-nav__link" href="#dia-diem">Địa điểm</a>
+          <a className="invitation-nav__link" href="#mung-cuoi">Mừng cưới</a>
         </nav>
+      </section>
 
-        {/* ================= HERO ================= */}
-        <section className="relative">
-          <Hero />
-        </section>
-
-
-        {/* ================= INVITATION ================= */}
-        <section id="loi-moi" tabIndex={-1} className="invitation-anchor relative bg-[#fffaf7]/90 px-6 py-14">
-          <div className="justify-center flex ">
-            <div className=" my-4 max-w-[570px] text-center">
-
-              <p className="text-[10px] uppercase tracking-[0.3em] text-[#b08d57]">
-                Trân trọng kính mời
-              </p>
-
-              <h2 className="mt-3 font-serif text-2xl leading-tight text-[#31591e]">
-                Bạn đến chung vui cùng chúng tôi
-              </h2>
-
-              <p className="mt-5 text-[13px] leading-7 text-[#6f6a63]">
-                Sau một hành trình yêu thương, chúng tôi quyết định
-                cùng nhau bước sang một chương mới của cuộc đời.
-              </p>
-
-              <p className="mt-3 text-[13px] leading-7 text-[#6f6a63]">
-                Sự hiện diện của bạn là niềm vui và là lời chúc phúc
-                ý nghĩa nhất dành cho chúng tôi.
-              </p>
-
-            </div>
-          </div>
-        </section>
+      <div className="relative z-10 mx-auto w-full max-w-[1020px] bg-[#fffaf7] text-[#4a3b36]">
 
         {/* ================= COUNTDOWN ================= */}
         <section className="relative bg-[#f7f0e8]/90 px-5 py-14">

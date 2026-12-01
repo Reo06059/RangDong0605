@@ -1,11 +1,73 @@
+.invitation-page {
+  --invitation-paper: #f9f3e8;
+  background: var(--invitation-paper);
+}
+
+.invitation-entry {
+  position: relative;
+  z-index: 31;
+  padding: clamp(2.25rem, 5vw, 4.2rem) clamp(1.1rem, 5vw, 3rem) 1.25rem;
+  text-align: center;
+  background: var(--invitation-paper);
+}
+
+.invitation-entry__text {
+  max-inline-size: 35rem;
+  margin-inline: auto;
+}
+
+.invitation-entry__eyebrow {
+  color: #795b37;
+  font: 600 0.72rem / 1.4 system-ui, sans-serif;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.invitation-entry h2 {
+  margin: 0.65rem 0 0.85rem;
+  color: #294436;
+  font: italic 400 clamp(2rem, 4.6vw, 3.25rem) / 1.08 var(--font-serif, Georgia, serif);
+  text-wrap: balance;
+}
+
+.invitation-entry__message {
+  color: #5e5347;
+  font: 400 clamp(0.84rem, 2.4vw, 0.96rem) / 1.65 system-ui, sans-serif;
+}
+
+.invitation-entry__message + .invitation-entry__message {
+  margin-block-start: 0.35rem;
+}
+
 .invitation-nav {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.38rem 0.65rem;
-  padding: 0.8rem 0.6rem;
-  border-block-end: 1px solid #e1d6c0;
-  background: #fbf3e4;
+  gap: 0 0.4rem;
+  max-inline-size: 32rem;
+  margin: clamp(1.25rem, 3vw, 1.9rem) auto 0;
+  border-block-start: 1px solid #decfb5;
+}
+
+.invitation-nav__link {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  padding: 0.3rem clamp(0.4rem, 2vw, 0.85rem);
+  border-radius: 0.2rem;
+  color: #304f3b;
+  font: 600 0.8rem / 1.4 system-ui, sans-serif;
+  text-decoration: none;
+  text-underline-offset: 0.2em;
+}
+
+.invitation-nav__link:hover {
+  text-decoration: underline;
+}
+
+.invitation-nav__link:focus-visible {
+  outline: 2px solid #3b5d49;
+  outline-offset: 2px;
 }
 
 .invitation-link {
