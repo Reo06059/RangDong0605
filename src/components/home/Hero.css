@@ -1,0 +1,39 @@
+.couple-portraits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-inline-size: 32rem;
+  gap: clamp(0.75rem, 3vw, 2.5rem);
+  margin: clamp(1.5rem, 3vw, 2.25rem) auto 0;
+}
+
+.couple-portraits__figure {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.couple-portraits__photo {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid #d7bd97;
+  border-radius: 0.3rem;
+  background: #eadfcf;
+}
+
+.couple-portraits__caption {
+  padding-block-start: 0.7rem;
+}
+
+.couple-portraits__caption h3 {
+  margin: 0;
+  color: #294436;
+  font: italic 400 clamp(1.5rem, 4vw, 2.2rem) / 1.08 var(--font-serif, Georgia, serif);
+}
+
+.couple-portraits__caption p {
+  margin-block-start: 0.22rem;
+  color: #5e5347;
+  font: 400 0.76rem / 1.45 system-ui, sans-serif;
+}
