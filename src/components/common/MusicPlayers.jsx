@@ -61,11 +61,11 @@ export default function MusicPlayers() {
       <button
         className="invitation-playback__button"
         type="button"
+        aria-label="Nhạc nền"
         aria-pressed={isPlaying}
         onClick={toggleMusic}
       >
         <FiMusic aria-hidden="true" />
-        Nhạc nền
       </button>
       {hasError && (
         <span className="invitation-playback__status" role="status">

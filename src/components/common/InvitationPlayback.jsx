@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import MusicPlayers from "./MusicPlayers";
 import "./InvitationPlayback.css";
@@ -7,12 +7,7 @@ const idleDelay = 5000;
 const scrollPixelsPerMillisecond = 0.052;
 
 export default function InvitationPlayback() {
-  const [scrollEnabled, setScrollEnabled] = useState(true);
-  const [atEnd, setAtEnd] = useState(false);
-
   useEffect(() => {
-    if (!scrollEnabled) return;
-
     const scroller = document.scrollingElement;
     const heldPointers = new Set();
     let touchCount = 0;
@@ -34,9 +29,7 @@ export default function InvitationPlayback() {
     const guestIsTyping = () => document.activeElement?.matches("#loi-chuc input, #loi-chuc textarea");
 
     function beginScroll() {
-      const ended = reachedEnd();
-      setAtEnd(ended);
-      if (ended || document.hidden || guestIsTyping()) return;
+      if (reachedEnd() || document.hidden || guestIsTyping()) return;
 
       position = observedTop = scroller.scrollTop;
       previousTime = undefined;
@@ -45,10 +38,7 @@ export default function InvitationPlayback() {
 
     function waitForIdle() {
       stop();
-      const ended = reachedEnd();
-      setAtEnd(ended);
-
-      if (!ended && !heldPointers.size && !touchCount && !document.hidden) {
+      if (!reachedEnd() && !heldPointers.size && !touchCount && !document.hidden) {
         timerId = window.setTimeout(beginScroll, idleDelay);
       }
     }
@@ -73,10 +63,7 @@ export default function InvitationPlayback() {
       // Instant writes also emit scroll events. Match their actual rounded position.
       observedTop = scroller.scrollTop;
 
-      if (position >= bottom()) {
-        setAtEnd(true);
-        return;
-      }
+      if (position >= bottom()) return;
       frameId = window.requestAnimationFrame(advance);
     }
 
@@ -155,30 +142,10 @@ export default function InvitationPlayback() {
       window.removeEventListener("blur", onVisibilityChange);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [scrollEnabled]);
-
-  const canReplay = scrollEnabled && atEnd;
-
-  function toggleScroll() {
-    if (canReplay) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-
-    setScrollEnabled(enabled => !enabled);
-  }
+  }, []);
 
   return (
-    <div className="invitation-playback" role="group" aria-label="Cuộn trang và nhạc nền">
-      <button
-        className="invitation-playback__button"
-        type="button"
-        aria-pressed={canReplay ? undefined : scrollEnabled}
-        onClick={toggleScroll}
-      >
-        <span aria-hidden="true">{canReplay ? "↑" : "↓"}</span>
-        {canReplay ? "Cuộn lại từ đầu" : "Cuộn tự động"}
-      </button>
+    <div className="invitation-playback">
       <MusicPlayers />
     </div>
   );
