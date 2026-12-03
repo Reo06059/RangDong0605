@@ -6,7 +6,7 @@ import "./InvitationPlayback.css";
 
 const driveStartLimit = 12000;
 
-export default function MusicPlayers({ ref, ready, driveUrl, cover }) {
+export default function MusicPlayers({ ref, driveUrl, cover }) {
   const audioRef = useRef(null);
   const request = useRef(null);
   const userPaused = useRef(false);
@@ -69,20 +69,20 @@ export default function MusicPlayers({ ref, ready, driveUrl, cover }) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!ready || !audio) return;
+    if (!audio) return;
 
     if (!userPaused.current) playAudio(false);
     return () => {
       clearAttempt();
       audio.pause();
     };
-  }, [clearAttempt, playAudio, ready, source]);
+  }, [clearAttempt, playAudio, source]);
 
   useImperativeHandle(ref, () => ({
     startFromOpening() {
-      if (ready && !userPaused.current) playAudio(false);
+      if (!userPaused.current) playAudio(false);
     },
-  }), [playAudio, ready]);
+  }), [playAudio]);
 
   function toggleMusic() {
     const audio = audioRef.current;
@@ -107,28 +107,25 @@ export default function MusicPlayers({ ref, ready, driveUrl, cover }) {
 
   return (
     <div className="invitation-playback" data-cover={cover}>
-      {ready && (
-        <audio
-          key={source}
-          ref={audioRef}
-          src={source}
-          preload="none"
-          loop
-          hidden
-          onPlay={syncPlayback}
-          onPause={syncPlayback}
-          onPlaying={event => {
-            if (event.currentTarget === audioRef.current) setStatus("");
-          }}
-          onError={event => onSourceError(event.currentTarget)}
-        />
-      )}
+      <audio
+        key={source}
+        ref={audioRef}
+        src={source}
+        preload="none"
+        loop
+        hidden
+        onPlay={syncPlayback}
+        onPause={syncPlayback}
+        onPlaying={event => {
+          if (event.currentTarget === audioRef.current) setStatus("");
+        }}
+        onError={event => onSourceError(event.currentTarget)}
+      />
       <button
         className="invitation-playback__button"
         type="button"
         aria-label="Nhạc nền"
         aria-pressed={isPlaying}
-        disabled={!ready}
         onClick={toggleMusic}
       >
         <FiMusic aria-hidden="true" />

@@ -5,6 +5,7 @@ import { Routes, Route } from "react-router-dom";
 import weddingLake from "./assets/wedding-lake.webp";
 import Home from "./pages/Home";
 import MainLayout from "./layouts/MainLayout";
+import InvitationLoading from "./components/common/InvitationLoading";
 import InvitationOpening from "./components/common/InvitationOpening";
 import MusicPlayers from "./components/common/MusicPlayers";
 import { defaultWeddingSettings } from "./data/weddingSettings";
@@ -13,9 +14,9 @@ const WeddingAdmin = lazy(() => import("./pages/WeddingAdmin"));
 
 function Invitation() {
   const [phase, setPhase] = useState("cover");
-  const [settings, setSettings] = useState(defaultWeddingSettings);
-  const [settingsReady, setSettingsReady] = useState(false);
-  const [mapQuery, setMapQuery] = useState("");
+  const [wedding, setWedding] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const settings = wedding?.settings;
   const contentRef = useRef(null);
   const musicRef = useRef(null);
 
@@ -28,17 +29,21 @@ function Invitation() {
 
     async function loadWedding() {
       try {
-        const response = await fetch("/api/wedding", { signal: controller.signal });
-        if (!response.ok) return;
-        const { settings: savedSettings, mapQuery: resolvedQuery } = await response.json();
-        if (controller.signal.aborted || !savedSettings) return;
-        setSettings(savedSettings);
-        setMapQuery(resolvedQuery ?? "");
+        const response = await fetch("/api/wedding", {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("Wedding settings unavailable");
+        const { settings: savedSettings, mapQuery } = await response.json();
+        if (controller.signal.aborted || (savedSettings !== null && (
+          typeof savedSettings?.groomName !== "string" || typeof savedSettings?.brideName !== "string"
+        ))) throw new Error("Wedding settings incomplete");
+
+        if (active) setWedding({ settings: savedSettings ?? defaultWeddingSettings, mapQuery });
       } catch {
-        // The original invitation is available while its settings are unavailable.
+        if (active) setWedding({ failed: true });
       } finally {
         window.clearTimeout(timeout);
-        if (active) setSettingsReady(true);
       }
     }
 
@@ -48,11 +53,11 @@ function Invitation() {
       window.clearTimeout(timeout);
       controller.abort();
     };
-  }, []);
+  }, [attempt]);
 
   useEffect(() => {
-    document.title = `Thiệp cưới ${settings.groomName} & ${settings.brideName}`;
-  }, [settings.groomName, settings.brideName]);
+    if (settings) document.title = `Thiệp cưới ${settings.groomName} & ${settings.brideName}`;
+  }, [settings]);
 
   useEffect(() => {
     if (phase === "open") {
@@ -60,18 +65,29 @@ function Invitation() {
     }
   }, [phase]);
 
+  if (!settings) {
+    return (
+      <InvitationLoading
+        failed={wedding?.failed}
+        onRetry={() => {
+          setWedding(null);
+          setAttempt(value => value + 1);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <MusicPlayers
         ref={musicRef}
-        ready={settingsReady}
         driveUrl={settings.musicDrive ? "/api/music/drive" : ""}
         cover={phase !== "open"}
       />
       {phase !== "cover" && (
         <div ref={contentRef} tabIndex={-1} inert={phase !== "open"}>
           <MainLayout showPlayback={phase === "open"}>
-            <Home settings={settings} mapQuery={mapQuery} animateReveal={phase === "opening"} />
+            <Home settings={settings} mapQuery={wedding.mapQuery} animateReveal={phase === "opening"} />
           </MainLayout>
         </div>
       )}
