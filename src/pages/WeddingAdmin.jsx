@@ -1,8 +1,9 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { FiCamera, FiCalendar, FiClock, FiImage, FiMapPin, FiPlus, FiTrash2, FiUsers } from "react-icons/fi";
+import { FiCalendar, FiCamera, FiClock, FiDownload, FiGift, FiImage, FiMapPin, FiMusic, FiPlus, FiTrash2, FiUsers } from "react-icons/fi";
 
 import bridePortrait from "../assets/bride-portrait.webp";
 import groomPortrait from "../assets/groom-portrait.webp";
+import weddingGifts from "../data/weddingGifts";
 import {
   albumPhotoLimit,
   defaultWeddingSettings,
@@ -103,48 +104,63 @@ function FamilyFields({ id, title, father, mother, address, role }) {
   );
 }
 
-function AlbumPhoto({ photo, index, isLast, onChange, onMove, onRemove }) {
+function ImageLinkField({ value, onChange, fallback, ...fieldProps }) {
   const [failedUrl, setFailedUrl] = useState("");
-  const preview = getAlbumImageUrl(photo.url);
+  const preview = getAlbumImageUrl(value);
   const failed = preview && failedUrl === preview;
-  const position = index + 1;
+  const image = (!failed && preview) || fallback;
+  const previewClass = fallback ? " wedding-admin__image-preview--qr" : "";
 
   return (
-    <li className="wedding-admin__details wedding-admin__album-item">
-      <div className="wedding-admin__album-field">
-        <div className="wedding-admin__album-preview" aria-hidden="true">
-          {preview && !failed ? (
+    <>
+      <div className="wedding-admin__image-field">
+        <div className={`wedding-admin__image-preview${previewClass}`} aria-hidden="true">
+          {image ? (
             <img
-              key={preview}
-              src={preview}
+              key={image}
+              src={image}
               alt=""
               loading="lazy"
               referrerPolicy="no-referrer"
-              onError={() => setFailedUrl(preview)}
+              onError={preview && !failed ? () => setFailedUrl(preview) : undefined}
             />
           ) : <FiImage />}
         </div>
         <Field
-          id={`album-url-${photo.key}`}
-          label={`Đường dẫn ảnh ${position}`}
           type="url"
           inputMode="url"
           autoComplete="off"
           maxLength={1500}
           placeholder="https://drive.google.com/file/d/…"
-          value={photo.url}
+          value={value}
           onChange={event => {
             setFailedUrl("");
-            onChange(photo.key, event.target.value);
+            onChange(event);
           }}
-          required
+          {...fieldProps}
         />
       </div>
       {failed && (
-        <p className="wedding-admin__status" data-status="error">
+        <p className="wedding-admin__status wedding-admin__image-error" data-status="error">
           Chưa xem được ảnh này. Hãy kiểm tra đường dẫn và quyền xem.
         </p>
       )}
+    </>
+  );
+}
+
+function AlbumPhoto({ photo, index, isLast, onChange, onMove, onRemove }) {
+  const position = index + 1;
+
+  return (
+    <li className="wedding-admin__details">
+      <ImageLinkField
+        id={`album-url-${photo.key}`}
+        label={`Đường dẫn ảnh ${position}`}
+        value={photo.url}
+        onChange={event => onChange(photo.key, event.target.value)}
+        required
+      />
       <div className="wedding-admin__album-controls">
         <button className="wedding-admin__button" type="button" disabled={index === 0} onClick={() => onMove(photo.key, -1)} aria-label={`Đưa ảnh ${position} lên`}>
           Lên
@@ -435,6 +451,40 @@ function SettingsForm({ initialSettings }) {
         </button>
       </fieldset>
 
+      <div className="wedding-admin__pair">
+        <fieldset id="ma-qr-mung-cuoi" className="wedding-admin__panel" disabled={saving}>
+          <PanelHeading icon={FiGift}>Mã QR mừng cưới</PanelHeading>
+          <p className="wedding-admin__hint">
+            Dán link ảnh HTTPS hoặc link Google Drive đã cấp quyền xem. Để trống để dùng ảnh QR minh họa.
+          </p>
+          <div className="wedding-admin__qr-fields">
+            {weddingGifts.map(({ side, label, qrImage }) => (
+              <div key={side}>
+                <ImageLinkField
+                  label={`Link ảnh QR ${label.toLowerCase()}`}
+                  fallback={qrImage}
+                  {...field(side === "groom" ? "groomQr" : "brideQr")}
+                />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset id="nhac-nen" className="wedding-admin__panel" disabled={saving}>
+          <PanelHeading icon={FiMusic}>Nhạc nền</PanelHeading>
+          <Field
+            label="Link video YouTube"
+            help="Dán link của một video cho phép phát trên trang web khác. Để trống để dùng bản nhạc gốc của thiệp."
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            maxLength={2048}
+            placeholder="https://youtu.be/…"
+            {...field("musicYoutube")}
+          />
+        </fieldset>
+      </div>
+
       <div className="wedding-admin__actions">
         <button className="wedding-admin__button wedding-admin__button--primary" type="submit" disabled={saving}>
           Lưu thay đổi
@@ -564,6 +614,90 @@ function AdminWishes() {
   );
 }
 
+function AdminRsvps() {
+  const [responses, setResponses] = useState(null);
+  const [cursor, setCursor] = useState(null);
+  const [request, setRequest] = useState({ before: null });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  function load(before) {
+    setLoading(true);
+    setError("");
+    setRequest({ before });
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { before } = request;
+    const query = before ? `?before=${encodeURIComponent(before)}` : "";
+
+    readJson(`/api/admin/rsvps${query}`, { signal: controller.signal })
+      .then(data => {
+        if (controller.signal.aborted) return;
+        if (!Array.isArray(data.responses)) throw new Error("Chưa đọc được danh sách xác nhận tham dự.");
+        setResponses(current => before ? [...(current ?? []), ...data.responses] : data.responses);
+        setCursor(data.nextCursor);
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) setError(error.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [request]);
+
+  return (
+    <section className="wedding-admin__card" aria-labelledby="quan-ly-tham-du">
+      <header className="wedding-admin__rsvp-header">
+        <h2 id="quan-ly-tham-du">Xác nhận tham dự</h2>
+        <a className="wedding-admin__button" href="/api/admin/rsvps/export.xlsx" download="xac-nhan-tham-du.xlsx">
+          <FiDownload aria-hidden="true" /> Tải Excel
+        </a>
+      </header>
+      {responses?.length === 0 && <p role="status">Chưa có phản hồi tham dự.</p>}
+      {responses?.length > 0 && (
+        <>
+          <p className="wedding-admin__hint">Số khách đã gồm người xác nhận.</p>
+          <ul className="wedding-admin__rsvps">
+            {responses.map(response => (
+              <li key={response.id}>
+                <header>
+                  <strong>{response.name}</strong>
+                  <span className="wedding-admin__rsvp-status" data-attending={response.attending}>
+                    {response.attending ? "Tham dự" : "Không tham dự"}
+                  </span>
+                </header>
+                <dl>
+                  <div><dt>Số khách</dt><dd>{response.guests}</dd></div>
+                  <div>
+                    <dt>Ngày gửi</dt>
+                    <dd><time dateTime={response.createdAt}>{dateFormat.format(new Date(response.createdAt))}</time></dd>
+                  </div>
+                  {response.note && <div className="wedding-admin__rsvp-note"><dt>Ghi chú</dt><dd>{response.note}</dd></div>}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {cursor && (
+        <button className="wedding-admin__button" type="button" disabled={loading} onClick={() => load(cursor)}>
+          Xem phản hồi cũ hơn
+        </button>
+      )}
+      {!responses && error && (
+        <button className="wedding-admin__button" type="button" onClick={() => load(null)}>Thử lại</button>
+      )}
+      <p className="wedding-admin__status" role="status" data-status={error ? "error" : undefined}>
+        {loading ? "Đang tải xác nhận tham dự…" : error}
+      </p>
+    </section>
+  );
+}
+
 export default function WeddingAdmin() {
   const [session, setSession] = useState(null);
   const [failed, setFailed] = useState(false);
@@ -597,9 +731,13 @@ export default function WeddingAdmin() {
               <a href="#thong-tin-thiep">Thông tin thiệp</a>
               <a href="#thong-tin-le-cuoi">Lễ cưới</a>
               <a href="#album-anh">Album ảnh</a>
+              <a href="#ma-qr-mung-cuoi">Mã QR</a>
+              <a href="#nhac-nen">Nhạc nền</a>
+              <a href="#quan-ly-tham-du">Xác nhận tham dự</a>
               <a href="#quan-ly-loi-chuc">Sổ lời chúc</a>
             </nav>
             <AdminSettings />
+            <AdminRsvps />
             <AdminWishes />
           </>
         ) : (

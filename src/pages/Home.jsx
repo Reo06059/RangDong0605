@@ -3,6 +3,7 @@ import WeddingHero from "../components/home/WeddingHero";
 import WeddingGifts from "../components/home/WeddingGifts";
 import WeddingAlbum from "../components/home/WeddingAlbum";
 import WeddingGuestbook from "../components/home/WeddingGuestbook";
+import WeddingRsvp from "../components/home/WeddingRsvp";
 import HeartRain from "../components/common/HeartRain";
 import { WeddingCalendar, WeddingCountdown } from "../components/home/WeddingDate";
 import { formatWeddingDate, getWeddingMap } from "../data/weddingSettings";
@@ -221,54 +222,11 @@ function Home({ settings, mapQuery, animateReveal }) {
           </div>
         </section>
 
-        {/* ================= RSVP ================= */}
-       <section className="relative">
-          <div className="justify-center flex  ">
-            <div className="text-center">
-
-              <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">
-                RSVP
-              </p>
-
-              <h2 className="mt-3 font-serif text-3xl text-[#31591e]">
-                Bạn sẽ đến chứ?
-              </h2>
-
-              <p className="mx-auto mt-5 max-w-[300px] text-base leading-7 text-[#48614f]">
-                Hãy xác nhận sự tham dự để chúng mình
-                có thể chuẩn bị chu đáo nhất.
-              </p>
-
-              <button
-                className="
-                mt-7
-                rounded-full
-                bg-[#31591e]
-                px-6!
-                py-3!
-                font-semibold
-                text-base
-                text-white
-                shadow-md
-                transition
-                duration-300
-                hover:bg-[#254616]
-                hover:shadow-lg
-              "
-              >
-                XÁC NHẬN THAM DỰ
-              </button>
-
-            </div>
-          </div>
-
-
-        </section>
-
+        <WeddingRsvp />
 
         <WeddingGuestbook />
 
-        <WeddingGifts />
+        <WeddingGifts settings={settings} />
 
         {/* ================= FOOTER ================= */}
         <footer className="bg-[#172e25] px-6! pt-10! pb-20! text-center text-white sm:pb-10!">
@@ -292,10 +250,6 @@ function Home({ settings, mapQuery, animateReveal }) {
           <p className="mt-6 text-sm text-white/75">
             Made with ❤️
           </p>
-
-          <a href="/quan-tri" className="mt-4 inline-block text-sm text-white/75 underline-offset-4 hover:underline">
-            Quản trị thiệp
-          </a>
 
         </footer>
 

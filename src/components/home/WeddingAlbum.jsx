@@ -38,6 +38,7 @@ export default function WeddingAlbum({ photos = [] }) {
   function showPhoto(index) {
     setActiveIndex(index);
     dialog.current.showModal();
+    window.dispatchEvent(new Event("invitation-dialog-change"));
   }
 
   function movePhoto(step) {
@@ -84,7 +85,10 @@ export default function WeddingAlbum({ photos = [] }) {
         className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none overflow-hidden bg-black/90 p-0 text-white backdrop:bg-transparent"
         aria-labelledby="album-heading"
         onKeyDown={onLightboxKeyDown}
-        onClose={() => setActiveIndex(null)}
+        onClose={() => {
+          setActiveIndex(null);
+          window.dispatchEvent(new Event("invitation-dialog-change"));
+        }}
       >
         <div
           className="relative flex h-full items-center justify-center px-10 py-16"

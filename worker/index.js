@@ -1,10 +1,13 @@
 import { normalizeWeddingSettings, withWeddingDefaults } from "../src/data/weddingSettings.js";
 import { resolveShortMapQuery } from "./mapPin.js";
+import { parseRsvp, queryRsvps, recordRsvp } from "./rsvp.js";
+import { createRsvpWorkbook } from "./rsvpSpreadsheet.js";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const sessionLifetime = 30 * 24 * 60 * 60;
 const wishColumns = "id, name, message, created_at AS createdAt";
 const adminPageSize = 30;
+const rsvpExportLimit = 5000;
 
 function reply(data, status = 200, extraHeaders = {}) {
   return Response.json(data, {
@@ -25,21 +28,24 @@ async function activeSession(request, db) {
     .bind(id, new Date().toISOString()).first("id");
 }
 
-async function listWishes(request, db) {
-  const [{ results: wishes }, id] = await Promise.all([
-    db.prepare(`SELECT ${wishColumns} FROM wedding_wishes ORDER BY created_at DESC, id DESC LIMIT 40`).all(),
-    activeSession(request, db),
-  ]);
-
-  if (id) return reply({ wishes });
+async function replyWithGuestSession(data, session, db) {
+  if (session) return reply(data);
 
   const newId = crypto.randomUUID();
   const expires = new Date(Date.now() + sessionLifetime * 1000).toISOString();
   await db.prepare("INSERT INTO guestbook_sessions (id, expires_at) VALUES (?, ?)")
     .bind(newId, expires).run();
-  return reply({ wishes }, 200, {
+  return reply(data, 200, {
     "Set-Cookie": `__Host-rangdong-guest=${newId}; Path=/; Max-Age=${sessionLifetime}; Secure; HttpOnly; SameSite=Strict`,
   });
+}
+
+async function listWishes(request, db) {
+  const [{ results: wishes }, session] = await Promise.all([
+    db.prepare(`SELECT ${wishColumns} FROM wedding_wishes ORDER BY created_at DESC, id DESC LIMIT 40`).all(),
+    activeSession(request, db),
+  ]);
+  return replyWithGuestSession({ wishes }, session, db);
 }
 
 async function readJson(request, maxBytes) {
@@ -74,10 +80,13 @@ function hasJsonBody(request) {
   return request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() === "application/json";
 }
 
-async function addWish(request, origin, db) {
+function sameOrigin(request, origin) {
   const source = request.headers.get("origin");
-  const sameOrigin = source ? source === origin : request.headers.get("sec-fetch-site") === "same-origin";
-  if (!sameOrigin) return reply({ error: "Hãy gửi lời chúc trực tiếp trên trang thiệp." }, 403);
+  return source ? source === origin : request.headers.get("sec-fetch-site") === "same-origin";
+}
+
+async function addWish(request, origin, db) {
+  if (!sameOrigin(request, origin)) return reply({ error: "Hãy gửi lời chúc trực tiếp trên trang thiệp." }, 403);
   if (!hasJsonBody(request)) {
     return reply({ error: "Dữ liệu lời chúc không đúng định dạng." }, 415);
   }
@@ -116,6 +125,32 @@ async function addWish(request, origin, db) {
     return reply({ error: "Lời chúc đã thay đổi. Hãy thử gửi lại." }, 409);
   }
   return reply({ wish: existing });
+}
+
+async function rsvpRequest(request, origin, db) {
+  if (request.method === "GET") {
+    return replyWithGuestSession({ ready: true }, await activeSession(request, db), db);
+  }
+  if (request.method !== "POST") {
+    return reply({ error: "Phương thức không được hỗ trợ." }, 405, { Allow: "GET, POST" });
+  }
+  if (!sameOrigin(request, origin)) {
+    return reply({ error: "Hãy gửi xác nhận trực tiếp trên trang thiệp." }, 403);
+  }
+  if (!hasJsonBody(request)) {
+    return reply({ error: "Dữ liệu xác nhận không đúng định dạng." }, 415);
+  }
+
+  const session = await activeSession(request, db);
+  if (!session) return reply({ error: "Hãy tải lại trang thiệp rồi thử gửi xác nhận." }, 403);
+
+  const body = parseRsvp(await readJson(request, 4096), uuid);
+  if (!body) {
+    return reply({ error: "Hãy kiểm tra tên, lựa chọn tham dự, số người và lời nhắn rồi thử lại." }, 400);
+  }
+
+  const { data, status } = await recordRsvp(db, session, body);
+  return reply(data, status);
 }
 
 function adminSession(request, env) {
@@ -164,11 +199,11 @@ async function saveWeddingSettings(request, db) {
   return reply({ settings });
 }
 
-function encodeWishCursor({ createdAt, id }) {
+function encodeCursor({ createdAt, id }) {
   return btoa(`${createdAt}|${id}`).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-function decodeWishCursor(value) {
+function decodeCursor(value) {
   if (!/^[a-zA-Z0-9_-]{82}$/.test(value)) return null;
   const [createdAt, id] = atob(value.replace(/-/g, "+").replace(/_/g, "/")).split("|");
   return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(createdAt) && uuid.test(id ?? "")
@@ -178,7 +213,7 @@ function decodeWishCursor(value) {
 
 async function listAdminWishes(searchParams, db) {
   const before = searchParams.get("before");
-  const cursor = before ? decodeWishCursor(before) : null;
+  const cursor = before ? decodeCursor(before) : null;
   if (before && !cursor) return reply({ error: "Không đọc được vị trí trong sổ lời chúc." }, 400);
 
   const query = db.prepare(`
@@ -190,8 +225,36 @@ async function listAdminWishes(searchParams, db) {
     ? query.bind(cursor.createdAt, cursor.id, adminPageSize + 1)
     : query.bind(adminPageSize + 1)).all();
   const wishes = results.slice(0, adminPageSize);
-  const nextCursor = results.length > adminPageSize ? encodeWishCursor(wishes.at(-1)) : null;
+  const nextCursor = results.length > adminPageSize ? encodeCursor(wishes.at(-1)) : null;
   return reply({ wishes, nextCursor });
+}
+
+async function listAdminRsvps(searchParams, db) {
+  const before = searchParams.get("before");
+  const cursor = before ? decodeCursor(before) : null;
+  if (before && !cursor) return reply({ error: "Không đọc được vị trí trong danh sách xác nhận." }, 400);
+
+  const results = await queryRsvps(db, cursor, adminPageSize + 1);
+  const responses = results.slice(0, adminPageSize);
+  const nextCursor = results.length > adminPageSize ? encodeCursor(responses.at(-1)) : null;
+  return reply({ responses, nextCursor });
+}
+
+async function exportRsvps(db) {
+  const responses = await queryRsvps(db, null, rsvpExportLimit + 1);
+  if (responses.length > rsvpExportLimit) {
+    return reply({ error: "Danh sách vượt quá 5.000 xác nhận. Hiện chưa thể tạo một tệp Excel cho toàn bộ danh sách." }, 413);
+  }
+  const workbook = createRsvpWorkbook(responses);
+  return new Response(workbook, {
+    headers: {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": 'attachment; filename="xac-nhan-tham-du.xlsx"',
+      "Cache-Control": "no-store, private",
+      "Content-Length": String(workbook.byteLength),
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
 async function adminRequest(request, url, env) {
@@ -216,6 +279,16 @@ async function adminRequest(request, url, env) {
 
   if (pathname === "/api/admin/wishes") {
     if (method === "GET") return await listAdminWishes(searchParams, env.DB);
+    return reply({ error: "Phương thức không được hỗ trợ." }, 405, { Allow: "GET" });
+  }
+
+  if (pathname === "/api/admin/rsvps") {
+    if (method === "GET") return await listAdminRsvps(searchParams, env.DB);
+    return reply({ error: "Phương thức không được hỗ trợ." }, 405, { Allow: "GET" });
+  }
+
+  if (pathname === "/api/admin/rsvps/export.xlsx") {
+    if (method === "GET") return await exportRsvps(env.DB);
     return reply({ error: "Phương thức không được hỗ trợ." }, 405, { Allow: "GET" });
   }
 
@@ -280,6 +353,15 @@ export function createWorker(assets) {
         } catch (error) {
           console.error("Guestbook database request failed:", error.message);
           return reply({ error: "Sổ lời chúc tạm thời chưa truy cập được. Hãy thử lại." }, 503);
+        }
+      }
+
+      if (pathname === "/api/rsvp") {
+        try {
+          return await rsvpRequest(request, origin, env.DB);
+        } catch (error) {
+          console.error("RSVP database request failed:", error.message);
+          return reply({ error: "Chưa thể gửi xác nhận dự tiệc. Hãy thử lại." }, 503);
         }
       }
 

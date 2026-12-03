@@ -5,6 +5,26 @@
   inset-block-end: max(0.65rem, env(safe-area-inset-bottom));
 }
 
+.invitation-playback[data-cover="true"] {
+  z-index: 10000;
+}
+
+.invitation-playback__youtube {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + 0.4rem);
+  inline-size: min(18rem, calc(100vw - 1.3rem));
+  min-inline-size: 200px;
+  block-size: 200px;
+}
+
+.invitation-playback__youtube iframe {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
 .invitation-playback__button {
   display: grid;
   place-items: center;
@@ -42,4 +62,24 @@
   color: #294436;
   background: #f7f9ef;
   font: 500 0.81rem / 1.45 system-ui, sans-serif;
+}
+
+.invitation-playback:has(.invitation-playback__youtube) .invitation-playback__status {
+  inset-block-end: calc(100% + 200px + 0.8rem);
+}
+
+@media (max-width: 680px) {
+  .invitation-playback[data-cover="true"] .invitation-playback__youtube {
+    position: fixed;
+    inset-inline-end: max(0.65rem, env(safe-area-inset-right));
+    inset-block: max(0.65rem, env(safe-area-inset-top)) auto;
+  }
+
+  body:has(.invitation-playback[data-cover="true"] .invitation-playback__youtube) .invitation-opening__foreground {
+    padding-block-start: calc(201px + max(0.65rem, env(safe-area-inset-top)) + 1rem);
+  }
+
+  .invitation-playback[data-cover="true"]:has(.invitation-playback__youtube) .invitation-playback__status {
+    inset-block-end: calc(100% + 0.45rem);
+  }
 }

@@ -1,0 +1,143 @@
+.wedding-rsvp {
+  text-align: center;
+}
+
+.wedding-rsvp__button {
+  min-block-size: 44px;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  background: #304f3b;
+  color: #fffaf0;
+  font: 600 1rem / 1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.wedding-rsvp__button:hover:not(:disabled) {
+  background: #253c2e;
+}
+
+.wedding-rsvp__button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.wedding-rsvp__dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: min(28rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #c7d4c2;
+  border-radius: 0.9rem;
+  background: #f8fbf4;
+  color: #294436;
+  box-shadow: 0 12px 45px #14251f40;
+  text-align: start;
+  font: 400 1rem / 1.5 system-ui, sans-serif;
+}
+
+.wedding-rsvp__dialog::backdrop {
+  background: #102119a6;
+}
+
+.wedding-rsvp__panel {
+  position: relative;
+  padding: clamp(1rem, 4vw, 1.6rem);
+}
+
+.wedding-rsvp__panel h3 {
+  padding-inline-end: 2.4rem;
+  font: 600 clamp(1.6rem, 6vw, 2rem) / 1.16 var(--font-serif, Georgia, serif);
+}
+
+.wedding-rsvp__close {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-end: 0.45rem;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  font: 400 1.6rem / 1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.wedding-rsvp__close:hover {
+  background: #e8efe4;
+}
+
+.wedding-rsvp__form {
+  margin-block-start: 1rem;
+}
+
+.wedding-rsvp__fields,
+.wedding-rsvp__field,
+.wedding-rsvp__choices {
+  display: grid;
+}
+
+.wedding-rsvp__fields {
+  gap: 0.9rem;
+  justify-items: start;
+}
+
+.wedding-rsvp__field,
+.wedding-rsvp__selection {
+  min-inline-size: 0;
+  inline-size: 100%;
+  font-weight: 600;
+}
+
+.wedding-rsvp__field {
+  gap: 0.3rem;
+}
+
+.wedding-rsvp__field :is(input, textarea) {
+  min-block-size: 44px;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #aabca4;
+  border-radius: 0.45rem;
+  background: #fffefa;
+  color: inherit;
+  font: 400 1rem / 1.5 system-ui, sans-serif;
+}
+
+.wedding-rsvp__field textarea {
+  resize: vertical;
+}
+
+.wedding-rsvp__choices {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.4rem), 1fr));
+  gap: 0.3rem 0.75rem;
+  margin-block-start: 0.3rem;
+}
+
+.wedding-rsvp__choices label {
+  display: flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.wedding-rsvp__choices input {
+  accent-color: #304f3b;
+}
+
+.wedding-rsvp :is(button, input, textarea):focus-visible {
+  outline: 2px solid #3b5d49;
+  outline-offset: 3px;
+}
+
+.wedding-rsvp__status:not(:empty) {
+  margin-block-start: 0.75rem;
+}
+
+.wedding-rsvp__status[data-status="error"] {
+  color: #873645;
+}

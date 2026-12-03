@@ -6,20 +6,25 @@ import weddingLake from "./assets/wedding-lake.webp";
 import Home from "./pages/Home";
 import MainLayout from "./layouts/MainLayout";
 import InvitationOpening from "./components/common/InvitationOpening";
-import { defaultWeddingSettings } from "./data/weddingSettings";
+import MusicPlayers from "./components/common/MusicPlayers";
+import { defaultWeddingSettings, getYoutubeVideoId } from "./data/weddingSettings";
 
 const WeddingAdmin = lazy(() => import("./pages/WeddingAdmin"));
 
 function Invitation() {
   const [phase, setPhase] = useState("cover");
   const [settings, setSettings] = useState(defaultWeddingSettings);
+  const [settingsReady, setSettingsReady] = useState(false);
   const [mapQuery, setMapQuery] = useState("");
   const contentRef = useRef(null);
+  const musicRef = useRef(null);
 
   preload(weddingLake, { as: "image", fetchPriority: "high" });
 
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
+    const timeout = window.setTimeout(() => controller.abort(), 8000);
 
     async function loadWedding() {
       try {
@@ -31,11 +36,18 @@ function Invitation() {
         setMapQuery(resolvedQuery ?? "");
       } catch {
         // The original invitation is available while its settings are unavailable.
+      } finally {
+        window.clearTimeout(timeout);
+        if (active) setSettingsReady(true);
       }
     }
 
     void loadWedding();
-    return () => controller.abort();
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, []);
 
   useEffect(() => {
@@ -50,6 +62,12 @@ function Invitation() {
 
   return (
     <>
+      <MusicPlayers
+        ref={musicRef}
+        ready={settingsReady}
+        videoId={getYoutubeVideoId(settings.musicYoutube)}
+        cover={phase !== "open"}
+      />
       {phase !== "cover" && (
         <div ref={contentRef} tabIndex={-1} inert={phase !== "open"}>
           <MainLayout showPlayback={phase === "open"}>
@@ -61,8 +79,14 @@ function Invitation() {
         <InvitationOpening
           settings={settings}
           isOpening={phase === "opening"}
-          onStart={() => setPhase("opening")}
-          onComplete={() => setPhase("open")}
+          onStart={() => {
+            musicRef.current?.startFromOpening();
+            setPhase("opening");
+          }}
+          onComplete={() => {
+            if (phase === "cover") musicRef.current?.startFromOpening();
+            setPhase("open");
+          }}
         />
       )}
     </>

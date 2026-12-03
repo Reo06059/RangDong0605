@@ -3,6 +3,9 @@ export const defaultWeddingSettings = {
   brideName: "Thu Hà",
   groomPhoto: "",
   bridePhoto: "",
+  groomQr: "",
+  brideQr: "",
+  musicYoutube: "",
   groomFamily: {
     father: "Trần Văn Hùng",
     mother: "Hạm Thị Lan",
@@ -118,6 +121,23 @@ export function getAlbumImageUrl(value) {
   return url.hostname === "drive.google.com" ? getPortraitImageUrl(value) : url.href;
 }
 
+export function getYoutubeVideoId(value) {
+  const url = publicHttpsUrl(value);
+  if (!url) return "";
+
+  let id;
+  if (url.hostname === "youtu.be" || url.hostname === "www.youtu.be") {
+    id = url.pathname.match(/^\/([\w-]{11})\/?$/)?.[1];
+  } else if (/^(?:(?:www|m|music)\.)?youtube\.com$/.test(url.hostname)) {
+    id = url.pathname === "/watch"
+      ? url.searchParams.get("v")
+      : url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]{11})\/?$/)?.[1];
+  } else if (/^(?:www\.)?youtube-nocookie\.com$/.test(url.hostname)) {
+    id = url.pathname.match(/^\/embed\/([\w-]{11})\/?$/)?.[1];
+  }
+  return typeof id === "string" && /^[\w-]{11}$/.test(id) ? id : "";
+}
+
 function coordinates(value) {
   const parts = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(value);
   if (!parts || Math.abs(Number(parts[1])) > 90 || Math.abs(Number(parts[2])) > 180) return "";
@@ -213,6 +233,14 @@ function photoField(value, label) {
   return text;
 }
 
+function qrField(value, label) {
+  const link = textField(value, label, 1500, false);
+  if (link && !getAlbumImageUrl(link)) {
+    throw new Error(`${label} cần dùng link chia sẻ tệp Google Drive hoặc link ảnh HTTPS.`);
+  }
+  return link;
+}
+
 function familyFields(family, side) {
   return {
     father: textField(family.father, `Tên bố ${side}`, 65, false),
@@ -253,12 +281,19 @@ export function normalizeWeddingSettings(settings) {
   }));
   timeline.sort((first, second) => first.time.localeCompare(second.time));
   const details = withWeddingDefaults({ ...settings, ceremonyDate: settings.ceremonyDate || weddingDate });
+  const musicYoutube = textField(details.musicYoutube, "Link nhạc YouTube", 2048, false);
+  if (musicYoutube && !getYoutubeVideoId(musicYoutube)) {
+    throw new Error("Nhập link của một video YouTube để dùng làm nhạc nền.");
+  }
 
   return {
     groomName: textField(settings.groomName, "Tên chú rể", 65),
     brideName: textField(settings.brideName, "Tên cô dâu", 65),
     groomPhoto: photoField(settings.groomPhoto, "Ảnh chú rể"),
     bridePhoto: photoField(settings.bridePhoto, "Ảnh cô dâu"),
+    groomQr: qrField(details.groomQr, "Mã QR nhà trai"),
+    brideQr: qrField(details.brideQr, "Mã QR nhà gái"),
+    musicYoutube,
     groomFamily: familyFields(details.groomFamily, "nhà trai"),
     brideFamily: familyFields(details.brideFamily, "nhà gái"),
     groomRole: textField(details.groomRole, "Vai vế chú rể", 65, false),

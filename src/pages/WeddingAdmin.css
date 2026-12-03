@@ -170,14 +170,14 @@
   margin-block-end: 0.85rem;
 }
 
-.wedding-admin__album-field {
+.wedding-admin__image-field {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: end;
   gap: 0.65rem;
 }
 
-.wedding-admin__album-preview {
+.wedding-admin__image-preview {
   display: grid;
   inline-size: 3rem;
   block-size: 3rem;
@@ -188,10 +188,27 @@
   color: var(--admin-muted);
 }
 
-.wedding-admin__album-preview img {
+.wedding-admin__image-preview img {
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
+}
+
+.wedding-admin__image-preview--qr {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  padding: 0.2rem;
+  border: 1px solid var(--admin-border);
+  background: #fff;
+}
+
+.wedding-admin__image-preview--qr img {
+  object-fit: contain;
+}
+
+.wedding-admin__qr-fields {
+  display: grid;
+  gap: 0.7rem;
 }
 
 .wedding-admin__album-controls {
@@ -201,7 +218,7 @@
   margin-block-start: 0.55rem;
 }
 
-.wedding-admin__album-item > .wedding-admin__status {
+.wedding-admin__image-error {
   margin-block-start: 0.5rem;
 }
 
@@ -272,7 +289,7 @@
 
 .wedding-admin__portrait .wedding-admin__field:last-of-type,
 .wedding-admin__details > .wedding-admin__field:last-child,
-.wedding-admin__album-field > .wedding-admin__field,
+.wedding-admin__image-field > .wedding-admin__field,
 .wedding-admin__panel > .wedding-admin__field:last-child {
   margin-block-end: 0;
 }
@@ -384,6 +401,60 @@
 }
 
 .wedding-admin__wish p {
+  white-space: pre-wrap;
+}
+
+.wedding-admin__rsvp-header,
+.wedding-admin__rsvps header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.wedding-admin__rsvp-header {
+  margin-block-end: 0.75rem;
+}
+
+.wedding-admin__rsvp-header h2 {
+  margin: 0;
+}
+
+.wedding-admin__rsvps li {
+  padding-block: 0.8rem;
+  border-block-start: 1px solid #d9e3d5;
+  overflow-wrap: anywhere;
+}
+
+.wedding-admin__rsvp-status {
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.25rem;
+  background: #ecf0eb;
+  color: var(--admin-muted);
+  font-size: 0.83rem;
+  font-weight: 650;
+}
+
+.wedding-admin__rsvp-status[data-attending="true"] {
+  background: #e0efe3;
+  color: var(--admin-ink);
+}
+
+.wedding-admin__rsvps dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.9rem;
+  margin-block-start: 0.55rem;
+}
+
+.wedding-admin__rsvps dt {
+  color: var(--admin-muted);
+  font-size: 0.83rem;
+}
+
+.wedding-admin__rsvp-note {
+  grid-column: 1 / -1;
   white-space: pre-wrap;
 }
 

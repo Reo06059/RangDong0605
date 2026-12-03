@@ -48,22 +48,24 @@ function WishToast({ wishes }) {
 
 function RecentWishList({ wishes }) {
   const listRef = useRef(null);
+  const [hasLongWishes, setHasLongWishes] = useState(false);
   const hasOlderWishes = wishes.length > visibleWishCount;
+  const canScroll = hasOlderWishes || hasLongWishes;
 
   useLayoutEffect(() => {
     const list = listRef.current;
-    if (!hasOlderWishes) {
-      list.style.removeProperty("max-block-size");
-      return;
-    }
-
     const newest = Array.from(list.children).slice(0, visibleWishCount);
     const heightObserver = new ResizeObserver(updateViewport);
 
     function updateViewport() {
-      const lastVisible = newest.at(-1).getBoundingClientRect();
-      const listTop = list.getBoundingClientRect().top;
-      list.style.maxBlockSize = `${lastVisible.bottom - listTop + list.scrollTop}px`;
+      if (hasOlderWishes) {
+        const lastVisible = newest.at(-1).getBoundingClientRect();
+        const listTop = list.getBoundingClientRect().top;
+        list.style.setProperty("--guestbook-visible-height", `${lastVisible.bottom - listTop + list.scrollTop}px`);
+      } else {
+        list.style.removeProperty("--guestbook-visible-height");
+      }
+      setHasLongWishes(!hasOlderWishes && list.scrollHeight > list.clientHeight + 1);
     }
 
     updateViewport();
@@ -74,17 +76,17 @@ function RecentWishList({ wishes }) {
 
   return (
     <>
-      {hasOlderWishes && (
+      {canScroll && (
         <p id="wedding-guestbook-scroll-hint" className="wedding-guestbook__info wedding-guestbook__scroll-hint">
           Cuộn để xem thêm lời chúc.
         </p>
       )}
       <ul
         ref={listRef}
-        className={hasOlderWishes ? "wedding-guestbook__list wedding-guestbook__list--scrollable" : "wedding-guestbook__list"}
-        tabIndex={hasOlderWishes ? 0 : undefined}
+        className="wedding-guestbook__list"
+        tabIndex={canScroll ? 0 : undefined}
         aria-labelledby="wedding-guestbook-recent"
-        aria-describedby={hasOlderWishes ? "wedding-guestbook-scroll-hint" : undefined}
+        aria-describedby={canScroll ? "wedding-guestbook-scroll-hint" : undefined}
       >
         {wishes.map(wish => (
           <li className="wedding-guestbook__wish" key={wish.id}>
