@@ -1,25 +1,31 @@
 import groomPortrait from "../../assets/groom-portrait.webp";
 import bridePortrait from "../../assets/bride-portrait.webp";
+import { getPortraitImageUrl } from "../../data/weddingSettings";
 import "./Hero.css";
 
-const portraits = [
-  { name: "Minh Quân", role: "Trưởng Nam", alt: "Chú rể Minh Quân", src: groomPortrait, size: 546 },
-  { name: "Thu Hà", role: "Út Nữ", alt: "Cô dâu Thu Hà", src: bridePortrait, size: 525 },
-];
+export default function Hero({ settings }) {
+  const portraits = [
+    { name: settings.groomName, role: "Trưởng Nam", title: "Chú rể", photo: settings.groomPhoto, fallback: groomPortrait, size: 546 },
+    { name: settings.brideName, role: "Út Nữ", title: "Cô dâu", photo: settings.bridePhoto, fallback: bridePortrait, size: 525 },
+  ];
 
-export default function Hero() {
   return (
     <div className="couple-portraits">
-      {portraits.map(({ name, role, alt, src, size }) => (
-        <figure className="couple-portraits__figure" key={name}>
+      {portraits.map(({ name, role, title, photo, fallback, size }) => (
+        <figure className="couple-portraits__figure" key={role}>
           <img
+            key={photo}
             className="couple-portraits__photo"
-            src={src}
-            alt={alt}
+            src={getPortraitImageUrl(photo) || fallback}
+            alt={`${title} ${name}`}
             width={size}
             height={size}
             loading="lazy"
             decoding="async"
+            referrerPolicy="no-referrer"
+            onError={event => {
+              if (event.currentTarget.getAttribute("src") !== fallback) event.currentTarget.src = fallback;
+            }}
           />
           <figcaption className="couple-portraits__caption">
             <h3>{name}</h3>

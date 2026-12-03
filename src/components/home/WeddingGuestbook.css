@@ -99,10 +99,14 @@
   font-weight: 650;
 }
 
-.wedding-guestbook__list {
-  max-block-size: 22rem;
+.wedding-guestbook__scroll-hint {
+  margin-block-end: 0.5rem;
+}
+
+.wedding-guestbook__list--scrollable {
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
+  scrollbar-color: #789377 #edf2e7;
   scrollbar-gutter: stable;
 }
 

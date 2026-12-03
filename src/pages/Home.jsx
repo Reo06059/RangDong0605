@@ -4,17 +4,18 @@ import WeddingGifts from "../components/home/WeddingGifts";
 import WeddingGuestbook from "../components/home/WeddingGuestbook";
 import HeartRain from "../components/common/HeartRain";
 import { useState } from "react";
+import { WeddingCalendar, WeddingCountdown } from "../components/home/WeddingDate";
+import { formatWeddingDate, getWeddingMap } from "../data/weddingSettings";
 import "../components/home/InvitationLinks.css";
 
-const venueQuery = encodeURIComponent(
-  "Trung Tâm Sự Kiện Và Tiệc Cưới Hoàng Gia 2, Ngõ 74 Nguyễn Thị Định, Thanh Xuân, Hà Nội",
-);
-
-function Home({ animateReveal }) {
+function Home({ settings, animateReveal }) {
   const [lightboxIndex, setLightboxIndex] = useState(null);
+  const { groomName, brideName, ceremonyDate, ceremonyTime, weddingDate, weddingTime, venueName, venueAddress, timeline } = settings;
+  const { embedUrl, directionsUrl } = getWeddingMap(settings);
+
   return (
     <main className="invitation-page relative min-h-screen w-full overflow-x-hidden">
-      <WeddingHero animateReveal={animateReveal} />
+      <WeddingHero settings={settings} animateReveal={animateReveal} />
       <div className="pointer-events-none fixed inset-0 z-30" aria-hidden="true">
         <HeartRain count={14} />
       </div>
@@ -38,7 +39,7 @@ function Home({ animateReveal }) {
           </p>
         </div>
 
-        <Hero />
+        <Hero settings={settings} />
 
         <nav className="invitation-nav" aria-label="Đi tới nội dung thiệp">
           <a className="invitation-nav__link" href="#loi-moi">Lời mời</a>
@@ -50,63 +51,7 @@ function Home({ animateReveal }) {
 
       <div className="invitation-content mx-auto w-full max-w-[1020px]">
 
-        {/* ================= COUNTDOWN ================= */}
-        <section className="relative">
-
-          <div className="text-center">
-
-            <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">
-              Save the date
-            </p>
-
-            <h2 className="mt-3 font-serif text-3xl text-[#31591e]">
-              25 · 12 · 2026
-            </h2>
-
-
-            <div className="mt-8 grid grid-cols-4 gap-2">
-
-              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
-                <p className="font-serif text-2xl text-[#31591e]">
-                  120
-                </p>
-                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
-                  Ngày
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
-                <p className="font-serif text-2xl text-[#31591e]">
-                  08
-                </p>
-                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
-                  Giờ
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
-                <p className="font-serif text-2xl text-[#31591e]">
-                  30
-                </p>
-                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
-                  Phút
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-[#cbd9c4] bg-[#f6f8f2] px-2 py-4">
-                <p className="font-serif text-2xl text-[#31591e]">
-                  15
-                </p>
-                <p className="mt-1 text-sm uppercase tracking-wider text-[#526752]">
-                  Giây
-                </p>
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
+        <WeddingCountdown date={weddingDate} time={weddingTime} />
 
         {/* ================= STORY ================= */}
         <section className="relative">
@@ -213,7 +158,7 @@ function Home({ animateReveal }) {
 
 
                 <h3 className="mt-5 font-serif text-3xl text-[#31591e]">
-                  Trần Minh Quân
+                  {groomName}
                 </h3>
 
                 <p className="mt-1 text-sm italic text-[#526752]">
@@ -227,7 +172,7 @@ function Home({ animateReveal }) {
 
 
                 <h3 className="font-serif text-3xl text-[#31591e]">
-                  Nguyễn Thu Hà
+                  {brideName}
                 </h3>
 
 
@@ -244,24 +189,18 @@ function Home({ animateReveal }) {
                   </p>
 
                   <p className="mt-3 font-serif text-3xl text-[#31591e]">
-                    09:00
+                    <time dateTime={ceremonyTime}>{ceremonyTime}</time>
                   </p>
 
-                  <p className="mt-3 text-sm uppercase tracking-[0.2em] text-[#3a2f2a]">
-                    Chủ Nhật
-                    <span className="mx-2 text-[#775a34]">|</span>
-                    24
-                    <span className="mx-2 text-[#775a34]">|</span>
-                    Tháng 05
+                  <p className="mt-3 text-sm uppercase tracking-[0.14em] text-[#3a2f2a]">
+                    <time dateTime={ceremonyDate}>{formatWeddingDate(ceremonyDate, "full")}</time>
                   </p>
 
-                  <p className="mt-1 font-serif text-xl text-[#3a2f2a]">
-                    2026
-                  </p>
-
-                  <p className="mt-1 text-sm text-[#526752]">
-                    (tức ngày 8 tháng 4 năm Bính Ngọ)
-                  </p>
+                  {ceremonyDate === "2026-05-24" && (
+                    <p className="mt-2 text-sm text-[#526752]">
+                      (tức ngày 8 tháng 4 năm Bính Ngọ)
+                    </p>
+                  )}
 
                 </div>
 
@@ -398,334 +337,77 @@ function Home({ animateReveal }) {
             </div>
           </div>
         </section>
-{/* ================= TIỆC CƯỚI ================= */}
-<section className="relative">
-  <div className="mx-auto max-w-[420px] text-center">
+        <section className="relative">
+          <div className="mx-auto max-w-[420px] text-center">
+            <p className="text-sm uppercase tracking-[0.3em] text-[#527343]">Wedding Reception</p>
+            <h2 className="mt-3 font-serif text-4xl font-medium tracking-wide text-[#31591e]">Thông tin tiệc cưới</h2>
+            <div className="mx-auto mt-4 h-px w-12 bg-[#527343]" />
 
-    {/* Tiêu đề */}
-    <p className="text-sm uppercase tracking-[0.3em] text-[#527343]">
-      Wedding Reception
-    </p>
+            <div className="mt-10">
+              <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">Thời gian</p>
+              <p className="mt-3 font-serif text-5xl font-medium text-[#31591e]">
+                <time dateTime={weddingTime}>{weddingTime}</time>
+              </p>
+              <p className="mt-2 text-sm uppercase tracking-[0.14em] text-[#527343]">
+                <time dateTime={weddingDate}>{formatWeddingDate(weddingDate, "full")}</time>
+              </p>
+            </div>
 
-    <h2 className="mt-3 font-serif text-4xl font-medium tracking-wide text-[#31591e]">
-      Thông tin tiệc cưới
-    </h2>
+            <div className="mt-8">
+              <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">Địa điểm</p>
+              <h3 className="mt-3 font-serif text-2xl text-[#31591e]">{venueName}</h3>
+              <p className="mx-auto mt-2 max-w-[300px] text-sm leading-6 text-[#4e664a]">{venueAddress}</p>
+            </div>
 
-    <div className="mx-auto mt-4 h-px w-12 bg-[#527343]" />
-
-    {/* ================= THỜI GIAN ================= */}
-    <div className="mt-10">
-      <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">
-        Thời gian
-      </p>
-
-      <p className="mt-3 font-serif text-5xl font-medium text-[#31591e]">
-        17:30
-      </p>
-
-      <p className="mt-2 text-sm uppercase tracking-[0.18em] text-[#527343]">
-        Thứ Sáu · 25 tháng 12 · 2026
-      </p>
-    </div>
-
-    {/* ================= ĐỊA ĐIỂM ================= */}
-    <div className="mt-8">
-      <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">
-        Địa điểm
-      </p>
-
-      <h3 className="mt-3 font-serif text-2xl text-[#31591e]">
-        Nhà hàng ABC
-      </h3>
-
-      <p className="mx-auto mt-2 max-w-[300px] text-sm leading-6 text-[#4e664a]">
-        Số 123 Đường ABC, Quận XYZ, Hà Nội
-      </p>
-    </div>
-
-    {/* ================= LỊCH ================= */}
-    <div className="mx-auto mt-6 max-w-[330px] rounded-2xl border border-[#cbd9c4] bg-[#f6f8f2] p-4! shadow-sm">
-
-      {/* Header lịch */}
-      <div className="flex items-center justify-between">
-        <button
-          type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#527343] hover:bg-[#eef3ea]"
-        >
-          ‹
-        </button>
-
-        <div className="text-center">
-          <p className="font-serif text-2xl text-[#31591e]">
-            Tháng 12
-          </p>
-
-          <p className="mt-0.5 text-sm uppercase tracking-[0.2em] text-[#4e664a]">
-            2026
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#527343] hover:bg-[#eef3ea]"
-        >
-          ›
-        </button>
-      </div>
-
-      {/* Thứ */}
-      <div className="mt-6 grid grid-cols-7 gap-1 text-sm uppercase tracking-wider text-[#4f6552]">
-        <div>CN</div>
-        <div>T2</div>
-        <div>T3</div>
-        <div>T4</div>
-        <div>T5</div>
-        <div>T6</div>
-        <div>T7</div>
-      </div>
-
-      {/* Ngày */}
-      <div className="mt-2 grid grid-cols-7 gap-y-2 text-sm">
-
-        {/* Tuần 1 */}
-        <div />
-        <div />
-        <div>
-          1
-        </div>
-        <div>
-          2
-        </div>
-        <div>
-          3
-        </div>
-        <div>
-          4
-        </div>
-        <div>
-          5
-        </div>
-
-        {/* Tuần 2 */}
-        <div>6</div>
-        <div>7</div>
-        <div>8</div>
-        <div>9</div>
-        <div>10</div>
-        <div>11</div>
-        <div>12</div>
-
-        {/* Tuần 3 */}
-        <div>13</div>
-        <div>14</div>
-        <div>15</div>
-        <div>16</div>
-        <div>17</div>
-        <div>18</div>
-        <div>19</div>
-
-        {/* Tuần 4 */}
-        <div>20</div>
-        <div>21</div>
-        <div>22</div>
-        <div>23</div>
-
-        {/* NGÀY CƯỚI */}
-        <div className="relative flex items-center justify-center">
-          <span className="relative z-10 font-medium text-white">
-            24
-          </span>
-
-          <svg
-            viewBox="0 0 32 32"
-            className="absolute h-10 w-10 text-[#31591e]"
-            fill="currentColor"
-          >
-            <path d="M16 27s-9.5-5.6-13.1-10.1C-.4 12.9 1.4 7.5 6 6.1c3-.9 5.6.6 7.1 2.8C14.6 6.7 17 5.2 20 6.1c4.6 1.4 6.4 6.8 3.1 10.8C25.5 21.4 16 27 16 27Z" />
-          </svg>
-        </div>
-
-        <div>25</div>
-
-        {/* Tuần 5 */}
-        <div>27</div>
-        <div>28</div>
-        <div>29</div>
-        <div>30</div>
-        <div>31</div>
-        <div />
-        <div />
-      </div>
-    </div>
-  </div>
-</section>
-{/* ================= ĐỊA ĐIỂM & LỊCH TRÌNH ================= */}
-<section id="dia-diem" tabIndex={-1} className="invitation-anchor relative">
-  <div className="mx-auto max-w-[550px] text-center ">
-
-    {/* ================= ĐỊA ĐIỂM ================= */}
-    <p className="text-sm uppercase tracking-[0.28em] text-[#4e664a]">
-      Wedding Venue
-    </p>
-
-    <h2 className="mt-3 font-serif text-3xl font-medium text-[#31591e]">
-      TIỆC CƯỚI SẼ TỔ CHỨC TẠI
-    </h2>
-
-    <p className="  text-sm leading-5 text-[#4e664a]">
-      Tiệc Cưới Hoàng Gia 2, Ngõ 74 P. Nguyễn Thị Định,
-      Nhân Chính, Thanh Xuân, Hà Nội
-    </p>
-
-    {/* ================= MAP ================= */}
-    <div className="mx-auto mt-7 w-full max-w-[550px] overflow-hidden rounded-xl border border-[#e2e7dc] bg-white shadow-sm">
-      <iframe
-        title="Bản đồ địa điểm tiệc cưới"
-        src={`https://www.google.com/maps?q=${venueQuery}&output=embed`}
-        className="block h-[400px] w-full border-0"
-        loading="lazy"
-        allowFullScreen
-        referrerPolicy="no-referrer-when-downgrade"
-      />
-    </div>
-
-    {/* ================= NÚT CHỈ ĐƯỜNG ================= */}
-    <a
-      href={`https://www.google.com/maps/search/?api=1&query=${venueQuery}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="invitation-link invitation-link--primary"
-    >
-      Xem bản đồ
-    </a>
-
-    {/* ================= LỊCH TRÌNH ================= */}
-    <div className="mt-16">
-
-      <p className="text-sm uppercase tracking-[0.28em] text-[#4e664a]">
-        Wedding Timeline
-      </p>
-
-      <h2 className="mt-3 font-serif text-3xl font-medium text-[#31591e]">
-        LỊCH TRÌNH NGÀY CƯỚI
-      </h2>
-
-      <div className="mx-auto mt-4 h-px w-10 bg-[#527343]" />
-
-      {/* TIMELINE */}
-      <div className="relative mx-auto mt-10 max-w-[320px]">
-
-        {/* ĐƯỜNG DỌC */}
-        <div className="
-          absolute
-          left-1/2
-          top-2
-          bottom-2
-          w-px
-          -translate-x-1/2
-          bg-[#aebca1]
-        " />
-
-        {/* ================= ITEM 1 ================= */}
-        <div className="relative grid grid-cols-[1fr_24px_1fr] items-center gap-3">
-          <div className="text-right">
-            <p className="font-serif text-lg text-[#31591e]">
-              17:30
-            </p>
+            <WeddingCalendar key={weddingDate} date={weddingDate} />
           </div>
+        </section>
 
-          <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
+        <section id="dia-diem" tabIndex={-1} className="invitation-anchor relative">
+          <div className="mx-auto max-w-[550px] text-center">
+            <p className="text-sm uppercase tracking-[0.28em] text-[#4e664a]">Wedding Venue</p>
+            <h2 className="mt-3 font-serif text-3xl font-medium text-[#31591e]">TIỆC CƯỚI SẼ TỔ CHỨC TẠI</h2>
+            <p className="mt-2 text-sm leading-5 text-[#4e664a]">{venueName}, {venueAddress}</p>
+
+            {embedUrl && (
+              <div className="mx-auto mt-7 w-full max-w-[550px] overflow-hidden rounded-xl border border-[#e2e7dc] bg-white shadow-sm">
+                <iframe
+                  title="Bản đồ địa điểm tiệc cưới"
+                  src={embedUrl}
+                  className="block h-[400px] w-full border-0"
+                  loading="lazy"
+                  allowFullScreen
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            )}
+
+            <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="invitation-link invitation-link--primary">
+              Xem bản đồ
+            </a>
+
+            {timeline.length > 0 && (
+              <div className="mt-16">
+                <p className="text-sm uppercase tracking-[0.28em] text-[#4e664a]">Wedding Timeline</p>
+                <h2 className="mt-3 font-serif text-3xl font-medium text-[#31591e]">LỊCH TRÌNH NGÀY CƯỚI</h2>
+                <div className="mx-auto mt-4 h-px w-10 bg-[#527343]" />
+                <ol className="relative mx-auto mt-10 flex max-w-[320px] flex-col gap-8">
+                  {timeline.length > 1 && (
+                    <li aria-hidden="true" className="absolute inset-y-2 left-1/2 w-px -translate-x-1/2 bg-[#aebca1]" />
+                  )}
+                  {timeline.map(({ time, label }, index) => (
+                    <li key={`${time}-${index}`} className="relative grid grid-cols-[1fr_24px_1fr] items-center gap-3">
+                      <time dateTime={time} className="text-right font-serif text-lg text-[#31591e]">{time}</time>
+                      <span aria-hidden="true" className="relative z-10 mx-auto h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
+                      <span className="text-left text-sm font-medium text-[#527343]">{label}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
           </div>
+        </section>
 
-          <div className="text-left">
-            <p className="text-sm font-medium text-[#527343]">
-              Đón khách
-            </p>
-          </div>
-        </div>
-
-        {/* ================= ITEM 2 ================= */}
-        <div className="relative mt-8 grid grid-cols-[1fr_24px_1fr] items-center gap-3">
-          <div className="text-right">
-            <p className="font-serif text-lg text-[#31591e]">
-              18:30
-            </p>
-          </div>
-
-          <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
-          </div>
-
-          <div className="text-left">
-            <p className="text-sm font-medium text-[#527343]">
-              Khai tiệc
-            </p>
-          </div>
-        </div>
-
-        {/* ================= ITEM 3 ================= */}
-        <div className="relative mt-8 grid grid-cols-[1fr_24px_1fr] items-center gap-3">
-          <div className="text-right">
-            <p className="font-serif text-lg text-[#31591e]">
-              18:45
-            </p>
-          </div>
-
-          <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
-          </div>
-
-          <div className="text-left">
-            <p className="text-sm font-medium text-[#527343]">
-              Rót rượu, cắt bánh
-            </p>
-          </div>
-        </div>
-
-        {/* ================= ITEM 4 ================= */}
-        <div className="relative mt-8 grid grid-cols-[1fr_24px_1fr] items-center gap-3">
-          <div className="text-right">
-            <p className="font-serif text-lg text-[#31591e]">
-              19:00
-            </p>
-          </div>
-
-          <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
-          </div>
-
-          <div className="text-left">
-            <p className="text-sm font-medium text-[#527343]">
-              Phục vụ món chính
-            </p>
-          </div>
-        </div>
-
-        {/* ================= ITEM 5 ================= */}
-        <div className="relative mt-8 grid grid-cols-[1fr_24px_1fr] items-center gap-3">
-          <div className="text-right">
-            <p className="font-serif text-lg text-[#31591e]">
-              21:00
-            </p>
-          </div>
-
-          <div className="relative z-10 flex justify-center">
-            <span className="h-3 w-3 rounded-full border-2 border-[#edf2e7] bg-[#31591e] shadow-sm" />
-          </div>
-
-          <div className="text-left">
-            <p className="text-sm font-medium text-[#527343]">
-              Kết thúc tiệc
-            </p>
-          </div>
-        </div>
-
-      </div>
-    </div>
-
-  </div>
-</section>
         {/* ================= RSVP ================= */}
        <section className="relative">
           <div className="justify-center flex  ">
@@ -779,7 +461,7 @@ function Home({ animateReveal }) {
         <footer className="bg-[#172e25] px-6! pt-10! pb-20! text-center text-white sm:pb-10!">
 
           <p className="font-serif text-2xl">
-            Trần Minh Quân
+            {groomName}
           </p>
 
           <p className="my-2 text-[#d6c99f]">
@@ -787,16 +469,20 @@ function Home({ animateReveal }) {
           </p>
 
           <p className="font-serif text-2xl">
-            Nguyễn Thu Hà
+            {brideName}
           </p>
 
           <p className="mt-5 text-sm tracking-[0.25em] text-white/80">
-            25 · 12 · 2026
+            <time dateTime={weddingDate}>{formatWeddingDate(weddingDate, "numeric")}</time>
           </p>
 
           <p className="mt-6 text-sm text-white/75">
             Made with ❤️
           </p>
+
+          <a href="/quan-tri" className="mt-4 inline-block text-sm text-white/75 underline-offset-4 hover:underline">
+            Quản trị thiệp
+          </a>
 
         </footer>
 

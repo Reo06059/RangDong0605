@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import HeartRain from "./HeartRain";
+import { formatWeddingDate } from "../../data/weddingSettings";
 import { invitationCurtainTiming } from "./invitationTransition";
 import "./InvitationOpening.css";
 
@@ -50,8 +51,13 @@ const curtain = {
   }),
 };
 
-export default function InvitationOpening({ isOpening, onStart, onComplete }) {
+function sealInitial(name) {
+  return Array.from(name)[0].toLocaleUpperCase("vi-VN");
+}
+
+export default function InvitationOpening({ settings, isOpening, onStart, onComplete }) {
   const reduceMotion = useReducedMotion();
+  const { groomName, brideName, ceremonyDate } = settings;
 
   function openInvitation() {
     if (isOpening) return;
@@ -95,10 +101,10 @@ export default function InvitationOpening({ isOpening, onStart, onComplete }) {
       >
         <p className="invitation-opening__label">Thiệp cưới</p>
         <h1 id="invitation-cover-title" className="invitation-opening__title">
-          <span>Minh Quân</span> <em>&amp;</em> <span>Thu Hà</span>
+          <span>{groomName}</span> <em>&amp;</em> <span>{brideName}</span>
         </h1>
-        <time className="invitation-opening__date" dateTime="2026-05-24">
-          24 tháng 5, 2026
+        <time className="invitation-opening__date" dateTime={ceremonyDate}>
+          {formatWeddingDate(ceremonyDate)}
         </time>
 
         <motion.button
@@ -117,7 +123,7 @@ export default function InvitationOpening({ isOpening, onStart, onComplete }) {
             <span className="invitation-envelope__pocket" />
             <motion.span className="invitation-envelope__flap" variants={flap} />
             <motion.span className="invitation-envelope__seal" variants={seal}>
-              M<span>&amp;</span>T
+              {sealInitial(groomName)}<span>&amp;</span>{sealInitial(brideName)}
             </motion.span>
           </span>
           <span className="invitation-envelope__action">

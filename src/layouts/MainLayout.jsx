@@ -1,12 +1,10 @@
-import { Outlet } from "react-router-dom";
-
 import InvitationPlayback from "../components/common/InvitationPlayback";
 
-function MainLayout({ showPlayback }) {
+function MainLayout({ showPlayback, children }) {
   return (
     <div className="min-h-screen">
       {showPlayback && <InvitationPlayback />}
-      <Outlet />
+      {children}
     </div>
   );
 }

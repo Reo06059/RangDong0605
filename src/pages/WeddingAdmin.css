@@ -1,0 +1,361 @@
+.wedding-admin {
+  --admin-ink: #244233;
+  --admin-muted: #4d6558;
+  --admin-border: #c6d4c7;
+  --admin-paper: #fffefa;
+  --admin-action: #2f5842;
+  --admin-error: #8b343d;
+  min-inline-size: 0;
+  min-block-size: 100svh;
+  background: #eef3ea;
+  color: var(--admin-ink);
+  color-scheme: light;
+  font: 1rem / 1.55 system-ui, sans-serif;
+  text-align: start;
+}
+
+.wedding-admin__container {
+  inline-size: min(100%, 62rem);
+  margin-inline: auto;
+  padding: clamp(1rem, 3.5vw, 3rem);
+  padding-block-end: clamp(2.5rem, 6vw, 5rem);
+}
+
+.wedding-admin :where(h1, h2, h3, p) {
+  margin: 0;
+  color: inherit;
+  font-family: inherit;
+}
+
+.wedding-admin h1 {
+  font: 650 clamp(1.6rem, 4vw, 2.5rem) / 1.15 system-ui, sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.wedding-admin h2 {
+  font-size: 1.25rem;
+  font-weight: 650;
+  scroll-margin-block-start: 1rem;
+}
+
+.wedding-admin h3 {
+  margin-block-end: 0.1rem;
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.wedding-admin :is(button, a, input):focus-visible {
+  outline: 2px solid #3c7357;
+  outline-offset: 3px;
+}
+
+.wedding-admin__header,
+.wedding-admin__nav,
+.wedding-admin__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+}
+
+.wedding-admin__header {
+  justify-content: space-between;
+  margin-block-end: 1.3rem;
+}
+
+.wedding-admin__nav {
+  margin-block-end: 1.6rem;
+  padding-block: 0.25rem;
+  border-block: 1px solid var(--admin-border);
+}
+
+.wedding-admin__nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.4rem;
+  border-radius: 0.25rem;
+  color: var(--admin-action);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.wedding-admin__nav a:hover {
+  text-decoration: underline;
+}
+
+.wedding-admin__form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.wedding-admin__panel,
+.wedding-admin__card {
+  min-inline-size: 0;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid var(--admin-border);
+  border-radius: 0.75rem;
+  background: var(--admin-paper);
+}
+
+.wedding-admin__card {
+  margin-block-start: 1.5rem;
+}
+
+.wedding-admin__card h2 {
+  margin-block-end: 0.75rem;
+}
+
+.wedding-admin__access {
+  display: grid;
+  justify-items: start;
+  gap: 0.85rem;
+  max-inline-size: 34rem;
+}
+
+.wedding-admin__legend {
+  max-inline-size: 100%;
+  padding-inline: 0.5rem;
+  color: var(--admin-ink);
+  font-size: 1.02rem;
+  font-weight: 650;
+}
+
+.wedding-admin__legend span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wedding-admin__legend svg,
+.wedding-admin__button svg {
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.wedding-admin__pair,
+.wedding-admin__date-row,
+.wedding-admin__step {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.wedding-admin__pair {
+  gap: 0.95rem;
+}
+
+.wedding-admin__portrait {
+  min-inline-size: 0;
+  padding: clamp(0.7rem, 2vw, 1rem);
+  border: 1px solid #d9e3d5;
+  border-radius: 0.55rem;
+  background: #f5f8f1;
+}
+
+.wedding-admin__portrait-preview {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-end: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.wedding-admin__portrait-preview img {
+  flex: none;
+  inline-size: 3.4rem;
+  block-size: 3.9rem;
+  border-radius: 0.35rem;
+  object-fit: cover;
+  object-position: center 35%;
+  background: #e4ede0;
+}
+
+.wedding-admin__portrait-preview p,
+.wedding-admin__hint,
+.wedding-admin__field small {
+  color: var(--admin-muted);
+  font-size: 0.88rem;
+}
+
+.wedding-admin__hint {
+  margin-block-end: 0.85rem;
+}
+
+.wedding-admin__date-row + .wedding-admin__hint {
+  margin-block-end: 0;
+}
+
+.wedding-admin__field {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: 0.3rem;
+  margin-block-end: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.wedding-admin__field small {
+  line-height: 1.45;
+  font-weight: 400;
+}
+
+.wedding-admin__field input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0.48rem 0.65rem;
+  border: 1px solid #abbfaf;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: inherit;
+  font: 400 1rem / 1.3 system-ui, sans-serif;
+}
+
+.wedding-admin__field input::placeholder {
+  color: #5c6f61;
+  opacity: 1;
+}
+
+.wedding-admin__portrait .wedding-admin__field:last-of-type,
+.wedding-admin__panel > .wedding-admin__field:last-child {
+  margin-block-end: 0;
+}
+
+.wedding-admin__step {
+  grid-template-columns: minmax(7.25rem, 0.29fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.wedding-admin__step .wedding-admin__field,
+.wedding-admin__step button {
+  margin-block-end: 0.65rem;
+}
+
+.wedding-admin__entries:not(:empty) {
+  margin-block-end: 0.25rem;
+}
+
+.wedding-admin__button {
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.38rem 0.8rem;
+  border: 1px solid #aabdae;
+  border-radius: 0.42rem;
+  background: #f5f8f1;
+  color: var(--admin-action);
+  text-decoration: none;
+  text-align: center;
+  font: 650 0.92rem / 1.35 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.wedding-admin__button:hover:not(:disabled) {
+  background: #e4efdf;
+}
+
+.wedding-admin__button--primary {
+  border-color: var(--admin-action);
+  background: var(--admin-action);
+  color: #fffefa;
+}
+
+.wedding-admin__button--primary:hover:not(:disabled) {
+  background: #214533;
+}
+
+.wedding-admin__button--danger {
+  min-inline-size: 44px;
+  border-color: #d7b7b8;
+  background: #fff8f7;
+  color: var(--admin-error);
+}
+
+.wedding-admin__button--danger:hover:not(:disabled) {
+  background: #fbe8e6;
+}
+
+.wedding-admin__button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.wedding-admin__status {
+  color: var(--admin-muted);
+  font-size: 0.9rem;
+}
+
+.wedding-admin__status[data-status="error"] {
+  color: var(--admin-error);
+}
+
+.wedding-admin__status[data-status="success"] {
+  color: var(--admin-action);
+  font-weight: 600;
+}
+
+.wedding-admin__card > .wedding-admin__button,
+.wedding-admin__card > .wedding-admin__status:not(:empty),
+.wedding-admin__portrait > .wedding-admin__status {
+  margin-block-start: 0.6rem;
+}
+
+.wedding-admin__wishes {
+  margin-block-start: 0.1rem;
+}
+
+.wedding-admin__wishes li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.8rem;
+  border-block-start: 1px solid #d9e3d5;
+}
+
+.wedding-admin__wish {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.wedding-admin__wish time {
+  display: block;
+  margin-block-end: 0.3rem;
+  color: var(--admin-muted);
+  font-size: 0.82rem;
+}
+
+.wedding-admin__wish p {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 680px) {
+  .wedding-admin__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .wedding-admin__step {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.15rem 0.55rem;
+    margin-block-end: 0.65rem;
+    padding-block-end: 0.55rem;
+    border-block-end: 1px solid #d9e3d5;
+  }
+
+  .wedding-admin__step .wedding-admin__field:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .wedding-admin__step .wedding-admin__field,
+  .wedding-admin__step button {
+    margin-block-end: 0;
+  }
+}

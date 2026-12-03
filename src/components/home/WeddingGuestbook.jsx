@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
 import "./WeddingGuestbook.css";
 
 const nameLimit = 60;
 const messageLimit = 280;
-const recentLimit = 12;
+const visibleWishCount = 5;
 const feedLimit = 40;
 const refreshInterval = 15000;
 const toastInterval = 7500;
@@ -43,6 +43,60 @@ function WishToast({ wishes }) {
       <p className="wedding-guestbook__toast-name">{wish.name}</p>
       <p className="wedding-guestbook__toast-message">{wish.message}</p>
     </div>
+  );
+}
+
+function RecentWishList({ wishes }) {
+  const listRef = useRef(null);
+  const hasOlderWishes = wishes.length > visibleWishCount;
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!hasOlderWishes) {
+      list.style.removeProperty("max-block-size");
+      return;
+    }
+
+    const newest = Array.from(list.children).slice(0, visibleWishCount);
+    const heightObserver = new ResizeObserver(updateViewport);
+
+    function updateViewport() {
+      const lastVisible = newest.at(-1).getBoundingClientRect();
+      const listTop = list.getBoundingClientRect().top;
+      list.style.maxBlockSize = `${lastVisible.bottom - listTop + list.scrollTop}px`;
+    }
+
+    updateViewport();
+    newest.forEach(wish => heightObserver.observe(wish, { box: "border-box" }));
+
+    return () => heightObserver.disconnect();
+  }, [hasOlderWishes, wishes]);
+
+  return (
+    <>
+      {hasOlderWishes && (
+        <p id="wedding-guestbook-scroll-hint" className="wedding-guestbook__info wedding-guestbook__scroll-hint">
+          Cuộn để xem thêm lời chúc.
+        </p>
+      )}
+      <ul
+        ref={listRef}
+        className={hasOlderWishes ? "wedding-guestbook__list wedding-guestbook__list--scrollable" : "wedding-guestbook__list"}
+        tabIndex={hasOlderWishes ? 0 : undefined}
+        aria-labelledby="wedding-guestbook-recent"
+        aria-describedby={hasOlderWishes ? "wedding-guestbook-scroll-hint" : undefined}
+      >
+        {wishes.map(wish => (
+          <li className="wedding-guestbook__wish" key={wish.id}>
+            <header>
+              <strong>{wish.name}</strong>
+              <time dateTime={wish.createdAt}>{dateFormat.format(new Date(wish.createdAt))}</time>
+            </header>
+            <p>{wish.message}</p>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
@@ -190,17 +244,7 @@ export default function WeddingGuestbook() {
         <div className="wedding-guestbook__recent">
           <h3 id="wedding-guestbook-recent">Lời chúc gần đây</h3>
           {wishes?.length > 0 ? (
-            <ul className="wedding-guestbook__list" tabIndex={0} aria-labelledby="wedding-guestbook-recent">
-              {wishes.slice(0, recentLimit).map(wish => (
-                <li className="wedding-guestbook__wish" key={wish.id}>
-                  <header>
-                    <strong>{wish.name}</strong>
-                    <time dateTime={wish.createdAt}>{dateFormat.format(new Date(wish.createdAt))}</time>
-                  </header>
-                  <p>{wish.message}</p>
-                </li>
-              ))}
-            </ul>
+            <RecentWishList wishes={wishes} />
           ) : (
             <p className="wedding-guestbook__info">
               {wishes ? "Chưa có lời chúc nào." : readFailed ? "Chưa tải được lời chúc. Trang sẽ tự thử lại." : "Đang tải lời chúc…"}

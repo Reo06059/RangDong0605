@@ -87,6 +87,8 @@
   font: italic 400 clamp(3.85rem, 10.7vw, 9.6rem) / 0.93
     "Cormorant Garamond", Georgia, serif;
   letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   text-shadow: 0 0.04em 0.35em #101b15a3;
 }
 
