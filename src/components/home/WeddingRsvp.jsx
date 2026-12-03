@@ -103,14 +103,16 @@ export default function WeddingRsvp() {
 
   return (
     <section className="wedding-rsvp" aria-labelledby="wedding-rsvp-heading">
-      <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">RSVP</p>
-      <h2 id="wedding-rsvp-heading" className="mt-3 font-serif text-3xl text-[#31591e]">Bạn sẽ đến chứ?</h2>
-      <p className="mx-auto mt-5 max-w-[300px] text-base leading-7 text-[#48614f]">
-        Hãy xác nhận sự tham dự để chúng mình có thể chuẩn bị chu đáo nhất.
-      </p>
-      <button ref={trigger} type="button" className="wedding-rsvp__button mt-7" onClick={openDialog}>
-        Xác nhận tham dự
-      </button>
+      <div className="wedding-rsvp__intro">
+        <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">RSVP</p>
+        <h2 id="wedding-rsvp-heading" className="font-serif text-3xl text-[#31591e]">Bạn sẽ đến chứ?</h2>
+        <p className="wedding-rsvp__description text-base leading-7 text-[#48614f]">
+          Hãy xác nhận sự tham dự để chúng mình có thể chuẩn bị chu đáo nhất.
+        </p>
+        <button ref={trigger} type="button" className="wedding-rsvp__button" onClick={openDialog}>
+          Xác nhận tham dự
+        </button>
+      </div>
 
       <dialog
         id="wedding-rsvp-dialog"

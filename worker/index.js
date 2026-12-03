@@ -1,4 +1,5 @@
 import { normalizeWeddingSettings, withWeddingDefaults } from "../src/data/weddingSettings.js";
+import { serveDriveAudio } from "./driveAudio.js";
 import { resolveShortMapQuery } from "./mapPin.js";
 import { parseRsvp, queryRsvps, recordRsvp } from "./rsvp.js";
 import { createRsvpWorkbook } from "./rsvpSpreadsheet.js";
@@ -362,6 +363,19 @@ export function createWorker(assets) {
         } catch (error) {
           console.error("RSVP database request failed:", error.message);
           return reply({ error: "Chưa thể gửi xác nhận dự tiệc. Hãy thử lại." }, 503);
+        }
+      }
+
+      if (pathname === "/api/music/drive") {
+        if (request.method !== "GET" && request.method !== "HEAD") {
+          return reply({ error: "Phương thức không được hỗ trợ." }, 405, { Allow: "GET, HEAD" });
+        }
+        try {
+          const settings = await readWeddingSettings(env.DB);
+          return await serveDriveAudio(request, settings?.musicDrive ?? "");
+        } catch (error) {
+          console.error("Wedding music request failed:", error.message);
+          return reply({ error: "Chưa thể phát nhạc Google Drive." }, 503);
         }
       }
 

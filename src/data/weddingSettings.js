@@ -5,6 +5,7 @@ export const defaultWeddingSettings = {
   bridePhoto: "",
   groomQr: "",
   brideQr: "",
+  musicDrive: "",
   musicYoutube: "",
   groomFamily: {
     father: "Trần Văn Hùng",
@@ -95,15 +96,27 @@ function publicHttpsUrl(value) {
 
 function driveFile(value) {
   const url = publicHttpsUrl(value);
-  if (url?.hostname !== "drive.google.com") return null;
+  if (!url) return null;
+  const shareHost = url.hostname === "drive.google.com";
+  const downloadLink = url.hostname === "drive.usercontent.google.com" && /^\/download\/?$/.test(url.pathname);
+  if (!shareHost && !downloadLink) return null;
 
   const filePath = url.pathname.match(/^\/file\/(?:u\/\d+\/)?d\/([\w-]+)(?:\/|$)/);
-  const canUseQuery = /^\/(?:open|uc|thumbnail)\/?$/.test(url.pathname);
+  const canUseQuery = downloadLink || /^\/(?:open|uc|thumbnail)\/?$/.test(url.pathname);
   const id = filePath?.[1] ?? (canUseQuery ? url.searchParams.get("id") : null);
   const resourceKey = url.searchParams.get("resourcekey");
   return /^[\w-]{10,200}$/.test(id ?? "") && (!resourceKey || /^[\w-]{1,200}$/.test(resourceKey))
     ? { id, resourceKey }
     : null;
+}
+
+export function getDriveAudioDownloadUrl(value) {
+  const file = driveFile(value);
+  if (!file) return "";
+
+  const query = new URLSearchParams({ id: file.id, export: "download", confirm: "t" });
+  if (file.resourceKey) query.set("resourcekey", file.resourceKey);
+  return `https://drive.usercontent.google.com/download?${query}`;
 }
 
 export function getPortraitImageUrl(value) {
@@ -281,6 +294,10 @@ export function normalizeWeddingSettings(settings) {
   }));
   timeline.sort((first, second) => first.time.localeCompare(second.time));
   const details = withWeddingDefaults({ ...settings, ceremonyDate: settings.ceremonyDate || weddingDate });
+  const musicDrive = textField(details.musicDrive, "Link nhạc Google Drive", 2048, false);
+  if (musicDrive && !getDriveAudioDownloadUrl(musicDrive)) {
+    throw new Error("Nhập link chia sẻ của một tệp âm thanh trên Google Drive.");
+  }
   const musicYoutube = textField(details.musicYoutube, "Link nhạc YouTube", 2048, false);
   if (musicYoutube && !getYoutubeVideoId(musicYoutube)) {
     throw new Error("Nhập link của một video YouTube để dùng làm nhạc nền.");
@@ -293,6 +310,7 @@ export function normalizeWeddingSettings(settings) {
     bridePhoto: photoField(settings.bridePhoto, "Ảnh cô dâu"),
     groomQr: qrField(details.groomQr, "Mã QR nhà trai"),
     brideQr: qrField(details.brideQr, "Mã QR nhà gái"),
+    musicDrive,
     musicYoutube,
     groomFamily: familyFields(details.groomFamily, "nhà trai"),
     brideFamily: familyFields(details.brideFamily, "nhà gái"),

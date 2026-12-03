@@ -9,6 +9,7 @@ import {
   defaultWeddingSettings,
   getAlbumImageUrl,
   getPortraitImageUrl,
+  getYoutubeVideoId,
   normalizeWeddingSettings,
   withWeddingDefaults,
 } from "../data/weddingSettings";
@@ -191,6 +192,7 @@ function SettingsForm({ initialSettings }) {
   const [status, setStatus] = useState({ type: "", text: "" });
   const nextStepKey = useRef(initialSettings.timeline.length);
   const nextPhotoKey = useRef(draft.albumPhotos.length);
+  const youtubeVideoId = getYoutubeVideoId(draft.musicYoutube);
 
   function clearStatus() {
     if (status.text) setStatus({ type: "", text: "" });
@@ -473,8 +475,18 @@ function SettingsForm({ initialSettings }) {
         <fieldset id="nhac-nen" className="wedding-admin__panel" disabled={saving}>
           <PanelHeading icon={FiMusic}>Nhạc nền</PanelHeading>
           <Field
-            label="Link video YouTube"
-            help="Dán link của một video cho phép phát trên trang web khác. Để trống để dùng bản nhạc gốc của thiệp."
+            label="Link tệp nhạc Google Drive"
+            help="Dán link chia sẻ tệp âm thanh, ví dụ MP3 hoặc M4A. Cấp quyền xem cho “Bất kỳ ai có đường liên kết”. Để trống để dùng bản nhạc gốc của thiệp."
+            type="url"
+            inputMode="url"
+            autoComplete="off"
+            maxLength={2048}
+            placeholder="https://drive.google.com/file/d/…"
+            {...field("musicDrive")}
+          />
+          <Field
+            label="Link YouTube tham khảo (tùy chọn)"
+            help="Lưu link để mở trực tiếp trên YouTube khi cần."
             type="url"
             inputMode="url"
             autoComplete="off"
@@ -482,6 +494,16 @@ function SettingsForm({ initialSettings }) {
             placeholder="https://youtu.be/…"
             {...field("musicYoutube")}
           />
+          {youtubeVideoId && (
+            <a
+              className="wedding-admin__button"
+              href={`https://www.youtube.com/watch?v=${youtubeVideoId}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Mở trên YouTube
+            </a>
+          )}
         </fieldset>
       </div>
 

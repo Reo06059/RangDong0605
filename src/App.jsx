@@ -7,7 +7,7 @@ import Home from "./pages/Home";
 import MainLayout from "./layouts/MainLayout";
 import InvitationOpening from "./components/common/InvitationOpening";
 import MusicPlayers from "./components/common/MusicPlayers";
-import { defaultWeddingSettings, getYoutubeVideoId } from "./data/weddingSettings";
+import { defaultWeddingSettings } from "./data/weddingSettings";
 
 const WeddingAdmin = lazy(() => import("./pages/WeddingAdmin"));
 
@@ -65,7 +65,7 @@ function Invitation() {
       <MusicPlayers
         ref={musicRef}
         ready={settingsReady}
-        videoId={getYoutubeVideoId(settings.musicYoutube)}
+        driveUrl={settings.musicDrive ? "/api/music/drive" : ""}
         cover={phase !== "open"}
       />
       {phase !== "cover" && (

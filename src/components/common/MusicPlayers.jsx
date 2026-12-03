@@ -2,114 +2,127 @@ import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "r
 import { FiMusic } from "react-icons/fi";
 
 import instrumental from "../../assets/wedding-instrumental.mp3";
-import YoutubeMusic from "./YoutubeMusic";
 import "./InvitationPlayback.css";
 
-export default function MusicPlayers({ ref, ready, videoId, cover }) {
+const driveStartLimit = 12000;
+
+export default function MusicPlayers({ ref, ready, driveUrl, cover }) {
   const audioRef = useRef(null);
-  const youtubeRef = useRef(null);
-  const requestId = useRef(0);
+  const request = useRef(null);
   const userPaused = useRef(false);
+  const [failedDrive, setFailedDrive] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [status, setStatus] = useState("");
+  const useDrive = Boolean(driveUrl) && !failedDrive;
+  const source = useDrive ? driveUrl : instrumental;
 
-  const onPlayback = useCallback(playing => {
-    setIsPlaying(playing);
-    if (playing) setStatus("");
+  const clearAttempt = useCallback(() => {
+    window.clearTimeout(request.current?.timeout);
+    request.current = null;
   }, []);
 
-  const mayAutoplay = useCallback(() => !userPaused.current, []);
-  const onPreference = useCallback(wantsMusic => {
-    userPaused.current = !wantsMusic;
-  }, []);
+  const onSourceError = useCallback(audio => {
+    if (audioRef.current !== audio) return;
 
-  const playLocal = useCallback(explicit => {
+    clearAttempt();
+    setIsPlaying(false);
+    if (useDrive) {
+      audio.pause();
+      setFailedDrive(true);
+      if (!userPaused.current) {
+        setStatus("Tệp nhạc trên Drive chưa phát được. Nhấn nốt nhạc để nghe bản mặc định.");
+      }
+    } else {
+      setStatus("Không phát được nhạc nền.");
+    }
+  }, [clearAttempt, useDrive]);
+
+  const playAudio = useCallback(explicit => {
     const audio = audioRef.current;
     if (!audio || !audio.paused) return;
 
-    const currentRequest = ++requestId.current;
+    clearAttempt();
+    const currentRequest = {};
+    request.current = currentRequest;
     if (audio.error) audio.load();
-    void audio.play().catch(error => {
-      if (requestId.current !== currentRequest) return;
-      setIsPlaying(false);
-      if (explicit || error.name !== "NotAllowedError") {
-        setStatus("Không phát được nhạc nền.");
+
+    if (useDrive) {
+      currentRequest.timeout = window.setTimeout(() => {
+        if (request.current === currentRequest) onSourceError(audio);
+      }, driveStartLimit);
+    }
+
+    void audio.play().then(() => {
+      if (request.current === currentRequest) clearAttempt();
+    }, error => {
+      if (request.current !== currentRequest) return;
+
+      clearAttempt();
+      if (error.name === "NotAllowedError") {
+        setIsPlaying(false);
+        if (explicit) setStatus("Trình duyệt chưa cho phép phát nhạc nền.");
+      } else if (error.name !== "AbortError") {
+        onSourceError(audio);
       }
     });
-  }, []);
+  }, [clearAttempt, onSourceError, useDrive]);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!ready || videoId || !audio) return;
+    if (!ready || !audio) return;
 
-    if (mayAutoplay()) playLocal();
+    if (!userPaused.current) playAudio(false);
     return () => {
-      requestId.current += 1;
+      clearAttempt();
       audio.pause();
     };
-  }, [mayAutoplay, playLocal, ready, videoId]);
-
-  function start(explicit) {
-    if (videoId) {
-      const available = youtubeRef.current?.play(explicit);
-      if (!available && explicit) setStatus("Nhấn nút phát trong video YouTube.");
-    } else {
-      playLocal(explicit);
-    }
-  }
+  }, [clearAttempt, playAudio, ready, source]);
 
   useImperativeHandle(ref, () => ({
     startFromOpening() {
-      if (ready && !isPlaying && mayAutoplay()) start(false);
+      if (ready && !userPaused.current) playAudio(false);
     },
-  }));
+  }), [playAudio, ready]);
 
   function toggleMusic() {
-    setStatus("");
-    const hasActiveMusic = videoId ? youtubeRef.current?.isActive() : !audioRef.current?.paused;
+    const audio = audioRef.current;
+    if (!audio) return;
 
-    if (hasActiveMusic) {
+    setStatus("");
+    if (!audio.paused) {
       userPaused.current = true;
-      if (videoId) {
-        youtubeRef.current?.pause();
-      } else {
-        requestId.current += 1;
-        audioRef.current.pause();
-      }
-      onPlayback(false);
+      clearAttempt();
+      audio.pause();
+      setIsPlaying(false);
       return;
     }
 
     userPaused.current = false;
-    start(true);
+    playAudio(true);
+  }
+
+  function syncPlayback(event) {
+    if (event.currentTarget === audioRef.current) setIsPlaying(!event.currentTarget.paused);
   }
 
   return (
     <div className="invitation-playback" data-cover={cover}>
-      {ready && (videoId ? (
-        <YoutubeMusic
-          ref={youtubeRef}
-          videoId={videoId}
-          mayAutoplay={mayAutoplay}
-          onPlayback={onPlayback}
-          onPreference={onPreference}
-          onStatus={setStatus}
-        />
-      ) : (
+      {ready && (
         <audio
+          key={source}
           ref={audioRef}
-          src={instrumental}
+          src={source}
           preload="none"
           loop
           hidden
-          onPlay={event => onPlayback(!event.currentTarget.paused)}
-          onPause={event => onPlayback(!event.currentTarget.paused)}
-          onError={() => {
-            setIsPlaying(false);
-            setStatus("Không phát được nhạc nền.");
+          onPlay={syncPlayback}
+          onPause={syncPlayback}
+          onPlaying={event => {
+            if (event.currentTarget === audioRef.current) setStatus("");
           }}
+          onError={event => onSourceError(event.currentTarget)}
         />
-      ))}
+      )}
       <button
         className="invitation-playback__button"
         type="button"

@@ -1,5 +1,21 @@
-.wedding-rsvp {
+.wedding-rsvp__intro {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
   text-align: center;
+}
+
+.wedding-rsvp__intro > :is(p, h2) {
+  margin: 0;
+}
+
+.wedding-rsvp__description {
+  max-inline-size: 34ch;
+  text-wrap: balance;
+}
+
+.wedding-rsvp__intro > .wedding-rsvp__button {
+  margin-block-start: 0.4rem;
 }
 
 .wedding-rsvp__button {
