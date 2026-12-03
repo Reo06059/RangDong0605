@@ -132,6 +132,14 @@
   font-family: system-ui, sans-serif;
 }
 
+.invitation-family-address {
+  max-inline-size: 19ch;
+  margin-block-start: 0.5rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 .wedding-reception__content {
   max-inline-size: 27rem;
   margin-inline: auto;

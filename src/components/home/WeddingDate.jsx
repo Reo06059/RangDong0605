@@ -70,12 +70,13 @@ export function WeddingCalendar({ date }) {
           const day = index + 1;
           const isWeddingDay = monthOffset === 0 && day === selected.getUTCDate();
           return isWeddingDay ? (
-            <time dateTime={date} key={day} className="relative grid h-8 place-items-center font-semibold text-white"
+            <time dateTime={date} key={day} className="grid h-8 place-items-center font-semibold text-white"
               aria-label={`Ngày tiệc cưới, ${formatWeddingDate(date, "full")}`}>
-              <span className="relative z-10">{day}</span>
-              <svg viewBox="0 0 32 32" className="absolute left-1/2 top-1/2 size-8 max-w-full -translate-x-1/2 -translate-y-1/2 text-[#ae253e]" fill="currentColor" aria-hidden="true">
-                <path d="M16 27s-9.5-5.6-13.1-10.1C-.4 12.9 1.4 7.5 6 6.1c3-.9 5.6.6 7.1 2.8C14.6 6.7 17 5.2 20 6.1c4.6 1.4 6.4 6.8 3.1 10.8C25.5 21.4 16 27 16 27Z" />
+              <svg viewBox="0 0 32 32" preserveAspectRatio="xMidYMid meet"
+                className="col-start-1 row-start-1 size-8 max-w-full text-[#ae253e]" fill="currentColor" aria-hidden="true">
+                <path d="M16 28C15 27.4 3 19.5 3 11.5C3 7.4 5.9 5 9.3 5C12.3 5 14.6 6.6 16 9C17.4 6.6 19.7 5 22.7 5C26.1 5 29 7.4 29 11.5C29 19.5 17 27.4 16 28Z" />
               </svg>
+              <span className="col-start-1 row-start-1 -translate-y-px">{day}</span>
             </time>
           ) : <span key={day} className="grid h-8 place-items-center">{day}</span>;
         })}

@@ -23,7 +23,7 @@ function FamilyDetails({ family = {} }) {
       {father && <p className="text-sm font-semibold text-[#3a2f2a]">{father}</p>}
       {mother && <p className="text-sm font-semibold text-[#3a2f2a]">{mother}</p>}
       {address && (
-        <p className="mx-auto mt-2 max-w-[150px] text-sm leading-5 text-[#526752]">{address}</p>
+        <p className="invitation-family-address text-sm leading-5 text-[#526752]">{address}</p>
       )}
     </div>
   );
