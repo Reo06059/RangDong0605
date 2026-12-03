@@ -83,6 +83,7 @@ export default function YoutubeMusic({ ref, videoId, mayAutoplay, onPlayback, on
     let removed = false;
     let explicitlyStarted = false;
     let waitingForDisplay = false;
+    let hasPlayed = false;
     let pauseReason;
 
     function isActive() {
@@ -139,10 +140,11 @@ export default function YoutubeMusic({ ref, videoId, mayAutoplay, onPlayback, on
             if (removed) return;
 
             if (event.data === playState && !pauseReason) {
+              hasPlayed = true;
               if (visibleIframe(frame)) onPreference(true);
               checkDisplay();
             } else if (event.data === pauseState) {
-              if (pauseReason !== "display") onPreference(false);
+              if (pauseReason === "user" || (!pauseReason && hasPlayed)) onPreference(false);
               pauseReason = undefined;
               checkDisplay();
             }
