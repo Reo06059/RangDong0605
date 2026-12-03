@@ -18,8 +18,7 @@ function HeartRain({ count = 18 }) {
   const prefersReducedMotion = useReducedMotion();
 
   const hearts = useMemo(() => {
-    // 3 tông màu lấy theo bảng màu của trang: vàng đồng, cam đất, hồng be
-    const palette = ["#b08d57", "#c98f7a", "#e3b7a0"];
+    const palette = ["#b32640", "#c5364d", "#d75565"];
 
     return Array.from({ length: count }).map((_, i) => {
       const duration = 9 + Math.random() * 8; // 9 -> 17s mỗi vòng rơi
@@ -30,7 +29,7 @@ function HeartRain({ count = 18 }) {
         duration,
         drift: 18 + Math.random() * 28, // biên độ đung đưa ngang (px)
         color: palette[i % palette.length],
-        opacity: 0.16 + Math.random() * 0.22, // mờ, không lấn nội dung
+        opacity: 0.22 + Math.random() * 0.18, // mờ, không lấn nội dung
         delay: -Math.random() * duration, // delay âm: khi vừa vào trang
         // đã có tim rơi rải rác sẵn, không dồn cục ở đỉnh màn hình
       };

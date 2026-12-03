@@ -153,26 +153,32 @@ function Home({ settings, mapQuery, animateReveal }) {
 
         <WeddingAlbum photos={albumPhotos} />
 
-        <section className="relative">
-          <div className="mx-auto max-w-[420px] text-center">
-            <p className="text-sm uppercase tracking-[0.3em] text-[#527343]">Wedding Reception</p>
-            <h2 className="mt-3 font-serif text-4xl font-medium tracking-wide text-[#31591e]">Thông tin tiệc cưới</h2>
-            <div className="mx-auto mt-4 h-px w-12 bg-[#527343]" />
+        <section className="wedding-reception" aria-labelledby="wedding-reception-heading">
+          <div className="wedding-reception__content">
+            <div className="wedding-reception__details">
+              <header className="wedding-reception__group">
+                <p className="text-sm uppercase tracking-[0.3em] text-[#527343]">Wedding Reception</p>
+                <h2 id="wedding-reception-heading" className="font-serif font-medium tracking-wide text-[#31591e]">
+                  Thông tin tiệc cưới
+                </h2>
+                <div className="mt-1 h-px w-12 bg-[#527343]" aria-hidden="true" />
+              </header>
 
-            <div className="mt-10">
-              <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">Thời gian</p>
-              <p className="mt-3 font-serif text-5xl font-medium text-[#31591e]">
-                <time dateTime={weddingTime}>{weddingTime}</time>
-              </p>
-              <p className="mt-2 text-sm uppercase tracking-[0.14em] text-[#527343]">
-                <time dateTime={weddingDate}>{formatWeddingDate(weddingDate, "full")}</time>
-              </p>
-            </div>
+              <div className="wedding-reception__group">
+                <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">Thời gian</p>
+                <time className="wedding-reception__time font-serif font-medium text-[#31591e]" dateTime={weddingTime}>
+                  {weddingTime}
+                </time>
+                <time className="text-sm uppercase tracking-[0.14em] text-[#527343]" dateTime={weddingDate}>
+                  {formatWeddingDate(weddingDate, "full")}
+                </time>
+              </div>
 
-            <div className="mt-8">
-              <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">Địa điểm</p>
-              <h3 className="mt-3 font-serif text-2xl text-[#31591e]">{venueName}</h3>
-              <p className="mx-auto mt-2 max-w-[300px] text-sm leading-6 text-[#4e664a]">{venueAddress}</p>
+              <div className="wedding-reception__group">
+                <p className="text-sm uppercase tracking-[0.25em] text-[#4e664a]">Địa điểm</p>
+                <h3 className="font-serif text-2xl text-[#31591e]">{venueName}</h3>
+                <p className="wedding-reception__address text-base leading-relaxed text-[#4e664a]">{venueAddress}</p>
+              </div>
             </div>
 
             <WeddingCalendar key={weddingDate} date={weddingDate} />
