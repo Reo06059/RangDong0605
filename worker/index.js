@@ -1,4 +1,5 @@
-import { normalizeWeddingSettings } from "../src/data/weddingSettings.js";
+import { normalizeWeddingSettings, withWeddingDefaults } from "../src/data/weddingSettings.js";
+import { resolveShortMapQuery } from "./mapPin.js";
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const sessionLifetime = 30 * 24 * 60 * 60;
@@ -125,23 +126,33 @@ function adminSession(request, env) {
   return { authenticated, authorized: authenticated && Boolean(adminEmail) && email === adminEmail };
 }
 
-async function getWeddingSettings(db) {
+async function readWeddingSettings(db) {
   const row = await db.prepare("SELECT settings_json FROM wedding_settings WHERE id = 1").first();
-  return reply({ settings: row ? JSON.parse(row.settings_json) : null });
+  return row ? JSON.parse(row.settings_json) : null;
+}
+
+async function getWeddingSettings(db, origin, context) {
+  const saved = await readWeddingSettings(db);
+  if (!saved) return reply({ settings: null });
+
+  const settings = withWeddingDefaults(saved);
+  const mapQuery = await resolveShortMapQuery(settings.mapPin, origin, context);
+  return reply(mapQuery ? { settings, mapQuery } : { settings });
 }
 
 async function saveWeddingSettings(request, db) {
   if (!hasJsonBody(request)) {
     return reply({ error: "Dữ liệu thiệp không đúng định dạng." }, 415);
   }
-  const submitted = await readJson(request, 32_768);
-  if (!submitted) {
+  const submitted = await readJson(request, 160_000);
+  if (!submitted || typeof submitted !== "object" || Array.isArray(submitted)) {
     return reply({ error: "Không đọc được dữ liệu thiệp. Hãy kiểm tra thông tin rồi thử lại." }, 400);
   }
 
+  const saved = await readWeddingSettings(db);
   let settings;
   try {
-    settings = normalizeWeddingSettings(submitted);
+    settings = normalizeWeddingSettings({ ...saved, ...submitted });
   } catch (error) {
     return reply({ error: error.message }, 400);
   }
@@ -255,7 +266,7 @@ function serveAsset(asset, request, extraHeaders = {}) {
 
 export function createWorker(assets) {
   return {
-    async fetch(request, env) {
+    async fetch(request, env, context) {
       const url = new URL(request.url);
       const { pathname, origin } = url;
       if (pathname === "/api/wishes") {
@@ -275,7 +286,7 @@ export function createWorker(assets) {
       if (pathname === "/api/wedding" || pathname.startsWith("/api/admin/")) {
         try {
           if (pathname.startsWith("/api/admin/")) return await adminRequest(request, url, env);
-          if (request.method === "GET") return await getWeddingSettings(env.DB);
+          if (request.method === "GET") return await getWeddingSettings(env.DB, origin, context);
           return reply({ error: "Phương thức không được hỗ trợ." }, 405, { Allow: "GET" });
         } catch (error) {
           console.error("Wedding settings request failed:", error.message);

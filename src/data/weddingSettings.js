@@ -3,8 +3,32 @@ export const defaultWeddingSettings = {
   brideName: "Thu Hà",
   groomPhoto: "",
   bridePhoto: "",
+  groomFamily: {
+    father: "Trần Văn Hùng",
+    mother: "Hạm Thị Lan",
+    address: "39 Ngõ 12 Đặng Văn Ngữ, Đống Đa, Hà Nội",
+  },
+  brideFamily: {
+    father: "Nguyễn Văn Bình",
+    mother: "Phan Thị Hương",
+    address: "18 Ngõ 68 Chùa Bộc, Cầu Giấy, Hà Nội",
+  },
+  groomRole: "Trưởng Nam",
+  brideRole: "Út Nữ",
   ceremonyDate: "2026-05-24",
   ceremonyTime: "09:00",
+  ceremonyTitle: "Lễ thành hôn được cử hành tại tư gia",
+  ceremonyNote: "(tức ngày 8 tháng 4 năm Bính Ngọ)",
+  albumPhotos: [
+    "https://i.ibb.co/Ps8QBQDn/1174458a-fd65-41ed-b86c-626e9366faa2.webp",
+    "https://i.ibb.co/XfwfRSH0/46095f86-8b18-45e5-a976-29bca1a0e81e.webp",
+    "https://i.ibb.co/RkPYXBrt/6e886222-ae30-4a61-aa29-6a516fe20973.webp",
+    "https://i.ibb.co/3YjnZqRD/069d9196-89c0-46cd-909d-e639c4bedfed.webp",
+    "https://i.ibb.co/TMTGfkd4/1ab169c9-002e-4823-b565-88098c57e4d9.webp",
+    "https://i.ibb.co/W4KZ3ZVN/51b92bed-5553-4fd0-833f-80eafebedf91.webp",
+    "https://i.ibb.co/q3mZVBh8/3d851ee4-2624-4e33-9c00-e82ae1507c91.webp",
+    "https://i.ibb.co/SDdBhLCm/296d082d-c2bf-4510-a9e3-c7bdea13f850.webp",
+  ],
   weddingDate: "2026-12-25",
   weddingTime: "17:30",
   venueName: "Tiệc Cưới Hoàng Gia 2",
@@ -19,7 +43,22 @@ export const defaultWeddingSettings = {
   ],
 };
 
-const shortMapsHosts = new Set(["maps.app.goo.gl", "goo.gl"]);
+export const albumPhotoLimit = 24;
+
+export function withWeddingDefaults(saved = {}) {
+  return {
+    ...defaultWeddingSettings,
+    ...saved,
+    groomFamily: { ...defaultWeddingSettings.groomFamily, ...saved.groomFamily },
+    brideFamily: { ...defaultWeddingSettings.brideFamily, ...saved.brideFamily },
+    ceremonyNote: saved.ceremonyNote ?? (
+      saved.ceremonyDate && saved.ceremonyDate !== defaultWeddingSettings.ceremonyDate
+        ? ""
+        : defaultWeddingSettings.ceremonyNote
+    ),
+  };
+}
+
 const mapsHost = /^(?:www\.|maps\.)?google\.com(?:\.vn)?$/;
 const weekdayDate = new Intl.DateTimeFormat("vi-VN", {
   dateStyle: "full",
@@ -73,48 +112,72 @@ export function getPortraitImageUrl(value) {
   return `https://drive.google.com/thumbnail?${query}`;
 }
 
+export function getAlbumImageUrl(value) {
+  const url = publicHttpsUrl(value);
+  if (!url) return "";
+  return url.hostname === "drive.google.com" ? getPortraitImageUrl(value) : url.href;
+}
+
 function coordinates(value) {
   const parts = /^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/.exec(value);
   if (!parts || Math.abs(Number(parts[1])) > 90 || Math.abs(Number(parts[2])) > 180) return "";
   return `${parts[1]},${parts[2]}`;
 }
 
-function googleMapsUrl(value) {
+export function getShortMapsUrl(value) {
   const url = publicHttpsUrl(value);
   if (!url) return null;
   if (url.hostname === "maps.app.goo.gl" && /^\/[\w-]+\/?$/.test(url.pathname)) return url;
   if (url.hostname === "goo.gl" && /^\/maps\/[\w-]+\/?$/.test(url.pathname)) return url;
+  return null;
+}
+
+function fullMapsUrl(value) {
+  const url = publicHttpsUrl(value);
+  if (!url) return null;
   if (mapsHost.test(url.hostname) && (/^\/maps(?:\/|$)/.test(url.pathname) || (
     url.hostname.startsWith("maps.") && url.pathname === "/" && url.searchParams.has("q")
   ))) return url;
   return null;
 }
 
-export function getWeddingMap({ mapPin, venueName, venueAddress }) {
-  const url = googleMapsUrl(mapPin);
-  let query = coordinates(mapPin);
-  if (url && !shortMapsHosts.has(url.hostname)) {
-    const point = url.pathname.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/);
-    const place = url.pathname.split("/place/")[1]?.split("/")[0];
-    query = (point && coordinates(`${point[1]},${point[2]}`))
-      || url.searchParams.get("query") || url.searchParams.get("q") || "";
-    if (!query && place) {
-      try {
-        query = decodeURIComponent(place.replace(/\+/g, " "));
-      } catch {
-        query = "";
-      }
-    }
-    if (!query && !place) query = coordinates(url.pathname.match(/@(-?[\d.]+,-?[\d.]+)/)?.[1] ?? "");
-  }
-  if (!mapPin) query = `${venueName}, ${venueAddress}`;
+export function getMapsQuery(value) {
+  const directPoint = coordinates(value);
+  if (directPoint) return directPoint;
 
-  const encoded = encodeURIComponent(query);
+  const url = fullMapsUrl(value);
+  if (!url) return "";
+
+  const pin = url.pathname.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)(?=[!/]|$)/);
+  if (pin) {
+    const point = coordinates(`${pin[1]},${pin[2]}`);
+    if (point) return point;
+  }
+
+  const search = url.searchParams.get("query")?.trim() || url.searchParams.get("q")?.trim();
+  if (search) return search;
+
+  const place = url.pathname.match(/\/(?:place|search)\/([^/@][^/]*)/)?.[1];
+  if (place) {
+    try {
+      return decodeURIComponent(place.replace(/\+/g, " "));
+    } catch {
+      return "";
+    }
+  }
+  return coordinates(url.pathname.match(/@(-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?)(?=[,/]|$)/)?.[1] ?? "");
+}
+
+export function getWeddingMap({ mapPin, venueName, venueAddress }, mapQuery) {
+  const url = fullMapsUrl(mapPin) ?? getShortMapsUrl(mapPin);
+  const query = getMapsQuery(mapPin) || mapQuery || `${venueName}, ${venueAddress}`;
+  const embed = new URLSearchParams({ q: query, output: "embed" });
+  const search = new URLSearchParams({ api: "1", query });
   return {
     embedUrl: url?.pathname === "/maps/embed" && url.searchParams.has("pb")
       ? url.href
-      : encoded && `https://www.google.com/maps?q=${encoded}&output=embed`,
-    directionsUrl: url?.href || `https://www.google.com/maps/search/?api=1&query=${encoded}`,
+      : `https://www.google.com/maps?${embed}`,
+    directionsUrl: url?.href || `https://www.google.com/maps/search/?${search}`,
   };
 }
 
@@ -150,6 +213,28 @@ function photoField(value, label) {
   return text;
 }
 
+function familyFields(family, side) {
+  return {
+    father: textField(family.father, `Tên bố ${side}`, 65, false),
+    mother: textField(family.mother, `Tên mẹ ${side}`, 65, false),
+    address: textField(family.address, `Địa chỉ ${side}`, 200, false),
+  };
+}
+
+function albumFields(photos) {
+  if (!Array.isArray(photos) || photos.length > albumPhotoLimit) {
+    throw new Error(`Album chứa tối đa ${albumPhotoLimit} ảnh.`);
+  }
+  return photos.map((value, index) => {
+    const label = `Link ảnh ${index + 1}`;
+    const link = textField(value, label, 1500);
+    if (!getAlbumImageUrl(link)) {
+      throw new Error(`${label} cần dùng link chia sẻ tệp Google Drive hoặc link ảnh HTTPS.`);
+    }
+    return link;
+  });
+}
+
 export function normalizeWeddingSettings(settings) {
   if (!settings || !Array.isArray(settings.timeline) || settings.timeline.length > 12) {
     throw new Error("Lịch trình được phép có tối đa 12 mục.");
@@ -157,7 +242,7 @@ export function normalizeWeddingSettings(settings) {
 
   const mapPin = textField(settings.mapPin, "Ghim Google Maps", 2048, false);
   const point = coordinates(mapPin);
-  if (mapPin && !point && !googleMapsUrl(mapPin)) {
+  if (mapPin && !point && !fullMapsUrl(mapPin) && !getShortMapsUrl(mapPin)) {
     throw new Error("Nhập link Google Maps hoặc tọa độ hợp lệ theo dạng vĩ độ, kinh độ.");
   }
 
@@ -167,14 +252,22 @@ export function normalizeWeddingSettings(settings) {
     label: textField(item?.label, `Tên của mục ${index + 1}`, 80),
   }));
   timeline.sort((first, second) => first.time.localeCompare(second.time));
+  const details = withWeddingDefaults({ ...settings, ceremonyDate: settings.ceremonyDate || weddingDate });
 
   return {
     groomName: textField(settings.groomName, "Tên chú rể", 65),
     brideName: textField(settings.brideName, "Tên cô dâu", 65),
     groomPhoto: photoField(settings.groomPhoto, "Ảnh chú rể"),
     bridePhoto: photoField(settings.bridePhoto, "Ảnh cô dâu"),
+    groomFamily: familyFields(details.groomFamily, "nhà trai"),
+    brideFamily: familyFields(details.brideFamily, "nhà gái"),
+    groomRole: textField(details.groomRole, "Vai vế chú rể", 65, false),
+    brideRole: textField(details.brideRole, "Vai vế cô dâu", 65, false),
     ceremonyDate: dateField(settings.ceremonyDate || weddingDate, "Ngày làm lễ"),
     ceremonyTime: timeField(settings.ceremonyTime, "Giờ làm lễ"),
+    ceremonyTitle: textField(details.ceremonyTitle, "Thông tin địa điểm làm lễ", 160, false),
+    ceremonyNote: textField(details.ceremonyNote, "Ghi chú ngày làm lễ", 160, false),
+    albumPhotos: albumFields(details.albumPhotos),
     weddingDate,
     weddingTime: timeField(settings.weddingTime, "Giờ tiệc cưới"),
     venueName: textField(settings.venueName, "Tên địa điểm", 120),

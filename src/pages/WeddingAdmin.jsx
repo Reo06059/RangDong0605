@@ -1,12 +1,15 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { FiCamera, FiCalendar, FiClock, FiMapPin, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiCamera, FiCalendar, FiClock, FiImage, FiMapPin, FiPlus, FiTrash2, FiUsers } from "react-icons/fi";
 
 import bridePortrait from "../assets/bride-portrait.webp";
 import groomPortrait from "../assets/groom-portrait.webp";
 import {
+  albumPhotoLimit,
   defaultWeddingSettings,
+  getAlbumImageUrl,
   getPortraitImageUrl,
   normalizeWeddingSettings,
+  withWeddingDefaults,
 } from "../data/weddingSettings";
 import "./WeddingAdmin.css";
 
@@ -88,10 +91,81 @@ function PortraitFields({ role, name, photo, fallback, nameProps, photoProps }) 
   );
 }
 
+function FamilyFields({ id, title, father, mother, address, role }) {
+  return (
+    <div className="wedding-admin__details" role="group" aria-labelledby={id}>
+      <h3 id={id}>{title}</h3>
+      <Field label="Tên bố" maxLength={65} {...father} />
+      <Field label="Tên mẹ" maxLength={65} {...mother} />
+      <Field label="Địa chỉ gia đình" maxLength={200} {...address} />
+      <Field label="Danh xưng trên thiệp" maxLength={65} {...role} />
+    </div>
+  );
+}
+
+function AlbumPhoto({ photo, index, isLast, onChange, onMove, onRemove }) {
+  const [failedUrl, setFailedUrl] = useState("");
+  const preview = getAlbumImageUrl(photo.url);
+  const failed = preview && failedUrl === preview;
+  const position = index + 1;
+
+  return (
+    <li className="wedding-admin__details wedding-admin__album-item">
+      <div className="wedding-admin__album-field">
+        <div className="wedding-admin__album-preview" aria-hidden="true">
+          {preview && !failed ? (
+            <img
+              key={preview}
+              src={preview}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedUrl(preview)}
+            />
+          ) : <FiImage />}
+        </div>
+        <Field
+          id={`album-url-${photo.key}`}
+          label={`Đường dẫn ảnh ${position}`}
+          type="url"
+          inputMode="url"
+          autoComplete="off"
+          maxLength={1500}
+          placeholder="https://drive.google.com/file/d/…"
+          value={photo.url}
+          onChange={event => {
+            setFailedUrl("");
+            onChange(photo.key, event.target.value);
+          }}
+          required
+        />
+      </div>
+      {failed && (
+        <p className="wedding-admin__status" data-status="error">
+          Chưa xem được ảnh này. Hãy kiểm tra đường dẫn và quyền xem.
+        </p>
+      )}
+      <div className="wedding-admin__album-controls">
+        <button className="wedding-admin__button" type="button" disabled={index === 0} onClick={() => onMove(photo.key, -1)} aria-label={`Đưa ảnh ${position} lên`}>
+          Lên
+        </button>
+        <button className="wedding-admin__button" type="button" disabled={isLast} onClick={() => onMove(photo.key, 1)} aria-label={`Đưa ảnh ${position} xuống`}>
+          Xuống
+        </button>
+        <button className="wedding-admin__button wedding-admin__button--danger" type="button" onClick={() => onRemove(photo.key)} aria-label={`Bỏ ảnh ${position} khỏi album`}>
+          <FiTrash2 aria-hidden="true" /> Bỏ ảnh
+        </button>
+      </div>
+    </li>
+  );
+}
+
 function createDraft(settings) {
+  const complete = withWeddingDefaults(settings);
   return {
-    ...settings,
-    timeline: settings.timeline.map((step, index) => ({ ...step, key: index })),
+    ...complete,
+    timeline: complete.timeline.map((step, index) => ({ ...step, key: index })),
+    albumPhotos: complete.albumPhotos.map((url, index) => ({ url, key: index })),
   };
 }
 
@@ -100,6 +174,7 @@ function SettingsForm({ initialSettings }) {
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState({ type: "", text: "" });
   const nextStepKey = useRef(initialSettings.timeline.length);
+  const nextPhotoKey = useRef(draft.albumPhotos.length);
 
   function clearStatus() {
     if (status.text) setStatus({ type: "", text: "" });
@@ -111,7 +186,24 @@ function SettingsForm({ initialSettings }) {
       value: draft[key],
       onChange: event => {
         const value = event.target.value;
-        setDraft(current => ({ ...current, [key]: value }));
+        setDraft(current => {
+          const next = { ...current, [key]: value };
+          if (key === "ceremonyDate" && value && value !== defaultWeddingSettings.ceremonyDate
+            && current.ceremonyNote === defaultWeddingSettings.ceremonyNote) {
+            next.ceremonyNote = "";
+          }
+          return next;
+        });
+      },
+    };
+  }
+
+  function familyField(family, key) {
+    return {
+      value: draft[family][key],
+      onChange: event => {
+        const value = event.target.value;
+        setDraft(current => ({ ...current, [family]: { ...current[family], [key]: value } }));
       },
     };
   }
@@ -141,6 +233,37 @@ function SettingsForm({ initialSettings }) {
     }));
   }
 
+  function addPhoto() {
+    clearStatus();
+    const key = nextPhotoKey.current++;
+    setDraft(current => ({ ...current, albumPhotos: [...current.albumPhotos, { key, url: "" }] }));
+    requestAnimationFrame(() => document.getElementById(`album-url-${key}`)?.focus());
+  }
+
+  function editPhoto(key, url) {
+    setDraft(current => ({
+      ...current,
+      albumPhotos: current.albumPhotos.map(photo => photo.key === key ? { ...photo, url } : photo),
+    }));
+  }
+
+  function movePhoto(key, direction) {
+    clearStatus();
+    setDraft(current => {
+      const photos = [...current.albumPhotos];
+      const index = photos.findIndex(photo => photo.key === key);
+      const target = index + direction;
+      if (index < 0 || target < 0 || target >= photos.length) return current;
+      [photos[index], photos[target]] = [photos[target], photos[index]];
+      return { ...current, albumPhotos: photos };
+    });
+  }
+
+  function removePhoto(key) {
+    clearStatus();
+    setDraft(current => ({ ...current, albumPhotos: current.albumPhotos.filter(photo => photo.key !== key) }));
+  }
+
   async function save(event) {
     event.preventDefault();
     if (saving) return;
@@ -151,6 +274,7 @@ function SettingsForm({ initialSettings }) {
       const settings = normalizeWeddingSettings({
         ...draft,
         timeline: draft.timeline.map(({ time, label }) => ({ time, label })),
+        albumPhotos: draft.albumPhotos.map(({ url }) => url),
       });
       const data = await readJson("/api/admin/wedding", {
         method: "PUT",
@@ -159,6 +283,7 @@ function SettingsForm({ initialSettings }) {
       });
       const saved = createDraft(data.settings);
       nextStepKey.current = saved.timeline.length;
+      nextPhotoKey.current = saved.albumPhotos.length;
       setDraft(saved);
       setStatus({ type: "success", text: "Đã cập nhật thông tin trên thiệp." });
     } catch (error) {
@@ -196,13 +321,37 @@ function SettingsForm({ initialSettings }) {
         </div>
       </fieldset>
 
+      <fieldset id="thong-tin-le-cuoi" className="wedding-admin__panel" disabled={saving}>
+        <PanelHeading icon={FiUsers}>Thông tin lễ cưới</PanelHeading>
+        <div className="wedding-admin__pair wedding-admin__families">
+          <FamilyFields
+            id="nha-trai"
+            title="Nhà trai"
+            father={familyField("groomFamily", "father")}
+            mother={familyField("groomFamily", "mother")}
+            address={familyField("groomFamily", "address")}
+            role={field("groomRole")}
+          />
+          <FamilyFields
+            id="nha-gai"
+            title="Nhà gái"
+            father={familyField("brideFamily", "father")}
+            mother={familyField("brideFamily", "mother")}
+            address={familyField("brideFamily", "address")}
+            role={field("brideRole")}
+          />
+        </div>
+        <Field label="Dòng địa điểm làm lễ" maxLength={160} placeholder="Ví dụ: Lễ thành hôn được cử hành tại tư gia" {...field("ceremonyTitle")} />
+        <div className="wedding-admin__date-row">
+          <Field label="Ngày thành hôn" type="date" min="1900-01-01" max="2199-12-31" required {...field("ceremonyDate")} />
+          <Field label="Giờ thành hôn" type="time" required {...field("ceremonyTime")} />
+        </div>
+        <Field label="Ghi chú ngày âm lịch (tùy chọn)" maxLength={160} {...field("ceremonyNote")} />
+      </fieldset>
+
       <div className="wedding-admin__pair">
         <fieldset className="wedding-admin__panel" disabled={saving}>
-          <PanelHeading icon={FiCalendar}>Ngày và giờ</PanelHeading>
-          <div className="wedding-admin__date-row">
-            <Field label="Ngày thành hôn" type="date" min="1900-01-01" max="2199-12-31" required {...field("ceremonyDate")} />
-            <Field label="Giờ thành hôn" type="time" required {...field("ceremonyTime")} />
-          </div>
+          <PanelHeading icon={FiCalendar}>Ngày giờ đãi tiệc</PanelHeading>
           <div className="wedding-admin__date-row">
             <Field label="Ngày đãi tiệc" type="date" min="1900-01-01" max="2199-12-31" required {...field("weddingDate")} />
             <Field label="Giờ đãi tiệc" type="time" required {...field("weddingTime")} />
@@ -216,13 +365,38 @@ function SettingsForm({ initialSettings }) {
           <Field label="Địa chỉ" maxLength={200} required {...field("venueAddress")} />
           <Field
             label="Ghim Google Maps"
-            help="Dán link Chia sẻ để khách mở ghim trên Google Maps. Dùng tọa độ nếu muốn hiện đúng ghim ngay trên thiệp. Để trống để ghim theo địa chỉ."
+            help="Dán link chia sẻ Google Maps hoặc nhập tọa độ. Để trống để ghim theo địa chỉ."
             maxLength={2048}
             placeholder="https://maps.app.goo.gl/… hoặc 21.0122,105.8011"
             {...field("mapPin")}
           />
         </fieldset>
       </div>
+
+      <fieldset id="album-anh" className="wedding-admin__panel" disabled={saving}>
+        <PanelHeading icon={FiImage}>Album ảnh</PanelHeading>
+        <p className="wedding-admin__hint">
+          Dán link chia sẻ Google Drive có quyền xem hoặc link trực tiếp của từng ảnh. Ảnh trên thiệp hiển thị theo thứ tự trong danh sách.
+        </p>
+        {draft.albumPhotos.length > 0 && (
+          <ol className="wedding-admin__pair wedding-admin__album">
+            {draft.albumPhotos.map((photo, index) => (
+              <AlbumPhoto
+                key={photo.key}
+                photo={photo}
+                index={index}
+                isLast={index === draft.albumPhotos.length - 1}
+                onChange={editPhoto}
+                onMove={movePhoto}
+                onRemove={removePhoto}
+              />
+            ))}
+          </ol>
+        )}
+        <button className="wedding-admin__button" type="button" onClick={addPhoto} disabled={draft.albumPhotos.length >= albumPhotoLimit}>
+          <FiPlus aria-hidden="true" /> Thêm ảnh
+        </button>
+      </fieldset>
 
       <fieldset className="wedding-admin__panel" disabled={saving}>
         <PanelHeading icon={FiClock}>Lịch trình đám cưới</PanelHeading>
@@ -421,6 +595,8 @@ export default function WeddingAdmin() {
           <>
             <nav className="wedding-admin__nav" aria-label="Nội dung quản trị">
               <a href="#thong-tin-thiep">Thông tin thiệp</a>
+              <a href="#thong-tin-le-cuoi">Lễ cưới</a>
+              <a href="#album-anh">Album ảnh</a>
               <a href="#quan-ly-loi-chuc">Sổ lời chúc</a>
             </nav>
             <AdminSettings />

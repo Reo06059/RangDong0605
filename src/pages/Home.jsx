@@ -1,17 +1,40 @@
 import Hero from "../components/home/Hero";
 import WeddingHero from "../components/home/WeddingHero";
 import WeddingGifts from "../components/home/WeddingGifts";
+import WeddingAlbum from "../components/home/WeddingAlbum";
 import WeddingGuestbook from "../components/home/WeddingGuestbook";
 import HeartRain from "../components/common/HeartRain";
-import { useState } from "react";
 import { WeddingCalendar, WeddingCountdown } from "../components/home/WeddingDate";
 import { formatWeddingDate, getWeddingMap } from "../data/weddingSettings";
 import "../components/home/InvitationLinks.css";
 
-function Home({ settings, animateReveal }) {
-  const [lightboxIndex, setLightboxIndex] = useState(null);
-  const { groomName, brideName, ceremonyDate, ceremonyTime, weddingDate, weddingTime, venueName, venueAddress, timeline } = settings;
-  const { embedUrl, directionsUrl } = getWeddingMap(settings);
+function FamilyDetails({ family = {} }) {
+  const { father, mother, address } = family;
+  if (!father && !mother && !address) return null;
+
+  return (
+    <div className="text-center">
+      {(father || mother) && (
+        <p className="mb-2 font-serif text-sm italic text-[#566851]">
+          {father && mother ? "Ông Bà" : father ? "Ông" : "Bà"}
+        </p>
+      )}
+      {father && <p className="text-sm font-semibold text-[#3a2f2a]">{father}</p>}
+      {mother && <p className="text-sm font-semibold text-[#3a2f2a]">{mother}</p>}
+      {address && (
+        <p className="mx-auto mt-2 max-w-[150px] text-sm leading-5 text-[#526752]">{address}</p>
+      )}
+    </div>
+  );
+}
+
+function Home({ settings, mapQuery, animateReveal }) {
+  const {
+    groomName, brideName, groomFamily, brideFamily, groomRole, brideRole,
+    ceremonyTitle, ceremonyNote, ceremonyDate, ceremonyTime, albumPhotos,
+    weddingDate, weddingTime, venueName, venueAddress, timeline,
+  } = settings;
+  const { embedUrl, directionsUrl } = getWeddingMap(settings, mapQuery);
 
   return (
     <main className="invitation-page relative min-h-screen w-full overflow-x-hidden">
@@ -84,259 +107,51 @@ function Home({ settings, animateReveal }) {
         </section>
 
 
-        {/* ================= WEDDING INFO ================= */}
-        <section className="relative">
-          <div className="justify-center flex ">
-            <div className="mx-auto max-w-[370px] text-center">
+        <section className="relative" aria-labelledby="ceremony-heading">
+          <div className="mx-auto max-w-[370px] text-center">
+            <p id="ceremony-heading" className="mt-2 text-sm font-medium uppercase tracking-[0.25em] text-[#566851]">
+              Thông tin lễ cưới
+            </p>
 
-              <p className=" mt-2 text-sm font-medium uppercase tracking-[0.25em] text-[#566851]">
-                Thông tin lễ cưới
+            <div className="mx-auto mt-2 h-px w-10 bg-[#b08d57]" />
+
+            <div className="mt-5 grid auto-cols-fr grid-flow-col gap-5 empty:hidden">
+              <FamilyDetails family={groomFamily} />
+              <FamilyDetails family={brideFamily} />
+            </div>
+
+            <div className="mt-10">
+              <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">Trân trọng báo tin</p>
+              <p className="mt-1 text-sm uppercase tracking-[0.18em] text-[#775a34]">
+                Lễ thành hôn của con chúng tôi
               </p>
 
-              <div className="mx-auto mt-2 h-px w-10 bg-[#b08d57]" />
+              <h3 className="mt-5 font-serif text-3xl text-[#31591e]">{groomName}</h3>
+              {groomRole && <p className="mt-1 text-sm italic text-[#526752]">{groomRole}</p>}
 
+              <p className="my-3 text-xl text-[#775a34]">&amp;</p>
 
-              {/* Gia đình */}
-              <div className="mt-5 grid grid-cols-2 gap-5">
+              <h3 className="font-serif text-3xl text-[#31591e]">{brideName}</h3>
+              {brideRole && <p className="mt-1 text-sm italic text-[#526752]">{brideRole}</p>}
 
-                <div className="text-center">
-
-                  <p className="font-serif text-sm italic text-[#566851]">
-                    Ông Bà
-                  </p>
-
-                  <p className="mt-2 text-sm font-semibold text-[#3a2f2a]">
-                    Trần Văn Hùng
-                  </p>
-
-                  <p className="text-sm font-semibold text-[#3a2f2a]">
-                    Hạm Thị Lan
-                  </p>
-
-                  <p className="mx-auto mt-2 max-w-[150px] text-sm leading-5 text-[#526752]">
-                    39 Ngõ 12 Đặng Văn Ngữ,
-                    Đống Đa, Hà Nội
-                  </p>
-
-                </div>
-
-
-                <div className="text-center">
-
-                  <p className="font-serif text-sm italic text-[#566851]">
-                    Ông Bà
-                  </p>
-
-                  <p className="mt-2 text-sm font-semibold text-[#3a2f2a]">
-                    Nguyễn Văn Bình
-                  </p>
-
-                  <p className="text-sm font-semibold text-[#3a2f2a]">
-                    Phan Thị Hương
-                  </p>
-
-                  <p className="mx-auto mt-2 max-w-[150px] text-sm leading-5 text-[#526752]">
-                    18 Ngõ 68 Chùa Bộc,
-                    Cầu Giấy, Hà Nội
-                  </p>
-
-                </div>
-
+              <div className="mt-9">
+                {ceremonyTitle && (
+                  <p className="mx-3 text-sm uppercase tracking-[0.18em] text-[#775a34]">{ceremonyTitle}</p>
+                )}
+                <p className="mt-3 font-serif text-3xl text-[#31591e]">
+                  <time dateTime={ceremonyTime}>{ceremonyTime}</time>
+                </p>
+                <p className="mt-3 text-sm uppercase tracking-[0.14em] text-[#3a2f2a]">
+                  <time dateTime={ceremonyDate}>{formatWeddingDate(ceremonyDate, "full")}</time>
+                </p>
+                {ceremonyNote && <p className="mt-2 text-sm text-[#526752]">{ceremonyNote}</p>}
               </div>
-
-
-              {/* Tên cô dâu chú rể */}
-              <div className="mt-10">
-
-                <p className="text-sm uppercase tracking-[0.3em] text-[#775a34]">
-                  Trân trọng báo tin
-                </p>
-
-                <p className="mt-1 text-sm uppercase tracking-[0.18em] text-[#775a34]">
-                  Lễ thành hôn của con chúng tôi
-                </p>
-
-
-                <h3 className="mt-5 font-serif text-3xl text-[#31591e]">
-                  {groomName}
-                </h3>
-
-                <p className="mt-1 text-sm italic text-[#526752]">
-                  Trưởng Nam
-                </p>
-
-
-                <p className="my-3 text-xl text-[#775a34]">
-                  &
-                </p>
-
-
-                <h3 className="font-serif text-3xl text-[#31591e]">
-                  {brideName}
-                </h3>
-
-
-                <p className="mt-1 text-sm italic text-[#526752]">
-                  Út Nữ
-                </p>
-
-
-                {/* Thời gian */}
-                <div className="mt-9">
-
-                  <p className="mx-3 text-sm uppercase tracking-[0.18em] text-[#775a34]">
-                    LỄ THÀNH HÔN ĐƯỢC CỬ HÀNH TẠI TƯ GIA
-                  </p>
-
-                  <p className="mt-3 font-serif text-3xl text-[#31591e]">
-                    <time dateTime={ceremonyTime}>{ceremonyTime}</time>
-                  </p>
-
-                  <p className="mt-3 text-sm uppercase tracking-[0.14em] text-[#3a2f2a]">
-                    <time dateTime={ceremonyDate}>{formatWeddingDate(ceremonyDate, "full")}</time>
-                  </p>
-
-                  {ceremonyDate === "2026-05-24" && (
-                    <p className="mt-2 text-sm text-[#526752]">
-                      (tức ngày 8 tháng 4 năm Bính Ngọ)
-                    </p>
-                  )}
-
-                </div>
-
-              </div>
-
             </div>
           </div>
         </section>
 
+        <WeddingAlbum photos={albumPhotos} />
 
-
-        {/* ================= ALBUM ================= */}
-        <section className="relative">
-          <div className="justify-center flex">
-            <div className="mx-auto max-w-[720px] text-center">
-
-              <h2 className="font-serif text-3xl text-[#31591e]">
-                Album ảnh
-              </h2>
-
-              <div className="mx-auto mt-4 h-px w-10 bg-[#b08d57]" />
-
-              {(() => {
-                // Dán link i.ibb.co (direct link) của bạn vào đây
-                const albumImages = [
-                  "https://i.ibb.co/Ps8QBQDn/1174458a-fd65-41ed-b86c-626e9366faa2.webp",
-                  "https://i.ibb.co/XfwfRSH0/46095f86-8b18-45e5-a976-29bca1a0e81e.webp",
-                  "https://i.ibb.co/RkPYXBrt/6e886222-ae30-4a61-aa29-6a516fe20973.webp",
-                  "https://i.ibb.co/3YjnZqRD/069d9196-89c0-46cd-909d-e639c4bedfed.webp",
-                  "https://i.ibb.co/TMTGfkd4/1ab169c9-002e-4823-b565-88098c57e4d9.webp",
-                  "https://i.ibb.co/W4KZ3ZVN/51b92bed-5553-4fd0-833f-80eafebedf91.webp",
-                  "https://i.ibb.co/q3mZVBh8/3d851ee4-2624-4e33-9c00-e82ae1507c91.webp",
-                  "https://i.ibb.co/SDdBhLCm/296d082d-c2bf-4510-a9e3-c7bdea13f850.webp",];
-                const visibleCount = 4;
-                const shown = albumImages.slice(0, visibleCount);
-                const remaining = albumImages.length - visibleCount;
-
-                return (
-                  <>
-                    <div className="mt-8 grid grid-cols-2 gap-3">
-                      {shown.map((src, i) => {
-                        const isLast = i === visibleCount - 1 && remaining > 0;
-
-                        return (
-                          <button
-                            key={i}
-                            type="button"
-                            onClick={() => setLightboxIndex(i)}
-                            className="relative aspect-[3/4] overflow-hidden rounded-lg border border-white bg-[#ded4c3] shadow-sm"
-                          >
-                            <img
-                              src={src}
-                              alt={`Album ${i + 1}`}
-                              className="h-full w-full object-cover"
-                              onError={(e) => {
-                                e.currentTarget.style.display = "none";
-                              }}
-                            />
-
-                            {isLast && (
-                              <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-                                <span className="font-serif text-2xl text-white">
-                                  +{remaining}
-                                </span>
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* ============ LIGHTBOX XEM FULL MÀN HÌNH ============ */}
-                    {lightboxIndex !== null && (
-                      <div
-                        className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 px-4"
-                        onClick={() => setLightboxIndex(null)}
-                      >
-                        {/* Nút đóng */}
-                        <button
-                          type="button"
-                          onClick={() => setLightboxIndex(null)}
-                          className="absolute right-5 top-5 text-3xl text-white/80 hover:text-white"
-                          aria-label="Đóng"
-                        >
-                          ×
-                        </button>
-
-                        {/* Nút ảnh trước */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setLightboxIndex(
-                              (lightboxIndex - 1 + albumImages.length) % albumImages.length
-                            );
-                          }}
-                          className="absolute left-3 text-4xl text-white/70 hover:text-white"
-                          aria-label="Ảnh trước"
-                        >
-                          ‹
-                        </button>
-
-                        {/* Ảnh hiện tại */}
-                        <img
-                          src={albumImages[lightboxIndex]}
-                          alt={`Album ${lightboxIndex + 1}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="max-h-[85vh] max-w-full rounded-lg object-contain"
-                        />
-
-                        {/* Nút ảnh sau */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setLightboxIndex((lightboxIndex + 1) % albumImages.length);
-                          }}
-                          className="absolute right-3 text-4xl text-white/70 hover:text-white"
-                          aria-label="Ảnh sau"
-                        >
-                          ›
-                        </button>
-
-                        {/* Đếm số thứ tự */}
-                        <p className="absolute bottom-5 text-xs tracking-widest text-white/80">
-                          {lightboxIndex + 1} / {albumImages.length}
-                        </p>
-                      </div>
-                    )}
-                  </>
-                );
-              })()}
-
-            </div>
-          </div>
-        </section>
         <section className="relative">
           <div className="mx-auto max-w-[420px] text-center">
             <p className="text-sm uppercase tracking-[0.3em] text-[#527343]">Wedding Reception</p>
@@ -369,18 +184,16 @@ function Home({ settings, animateReveal }) {
             <h2 className="mt-3 font-serif text-3xl font-medium text-[#31591e]">TIỆC CƯỚI SẼ TỔ CHỨC TẠI</h2>
             <p className="mt-2 text-sm leading-5 text-[#4e664a]">{venueName}, {venueAddress}</p>
 
-            {embedUrl && (
-              <div className="mx-auto mt-7 w-full max-w-[550px] overflow-hidden rounded-xl border border-[#e2e7dc] bg-white shadow-sm">
-                <iframe
-                  title="Bản đồ địa điểm tiệc cưới"
-                  src={embedUrl}
-                  className="block h-[400px] w-full border-0"
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-            )}
+            <div className="mx-auto mt-7 w-full max-w-[550px] overflow-hidden rounded-xl border border-[#e2e7dc] bg-white shadow-sm">
+              <iframe
+                title="Bản đồ địa điểm tiệc cưới"
+                src={embedUrl}
+                className="block h-[400px] w-full border-0"
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
 
             <a href={directionsUrl} target="_blank" rel="noopener noreferrer" className="invitation-link invitation-link--primary">
               Xem bản đồ

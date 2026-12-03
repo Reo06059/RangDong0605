@@ -13,6 +13,7 @@ const WeddingAdmin = lazy(() => import("./pages/WeddingAdmin"));
 function Invitation() {
   const [phase, setPhase] = useState("cover");
   const [settings, setSettings] = useState(defaultWeddingSettings);
+  const [mapQuery, setMapQuery] = useState("");
   const contentRef = useRef(null);
 
   preload(weddingLake, { as: "image", fetchPriority: "high" });
@@ -24,8 +25,10 @@ function Invitation() {
       try {
         const response = await fetch("/api/wedding", { signal: controller.signal });
         if (!response.ok) return;
-        const { settings: savedSettings } = await response.json();
-        if (savedSettings) setSettings(savedSettings);
+        const { settings: savedSettings, mapQuery: resolvedQuery } = await response.json();
+        if (controller.signal.aborted || !savedSettings) return;
+        setSettings(savedSettings);
+        setMapQuery(resolvedQuery ?? "");
       } catch {
         // The original invitation is available while its settings are unavailable.
       }
@@ -50,7 +53,7 @@ function Invitation() {
       {phase !== "cover" && (
         <div ref={contentRef} tabIndex={-1} inert={phase !== "open"}>
           <MainLayout showPlayback={phase === "open"}>
-            <Home settings={settings} animateReveal={phase === "opening"} />
+            <Home settings={settings} mapQuery={mapQuery} animateReveal={phase === "opening"} />
           </MainLayout>
         </div>
       )}
