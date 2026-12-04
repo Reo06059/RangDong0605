@@ -5,6 +5,10 @@
   inset-block-end: max(0.65rem, env(safe-area-inset-bottom));
 }
 
+.invitation-playback[data-cover="true"] {
+  z-index: 10000;
+}
+
 .invitation-playback__button {
   display: grid;
   place-items: center;

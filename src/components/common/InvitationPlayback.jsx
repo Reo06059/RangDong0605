@@ -1,8 +1,5 @@
 import { useEffect } from "react";
 
-import MusicPlayers from "./MusicPlayers";
-import "./InvitationPlayback.css";
-
 const idleDelay = 5000;
 const scrollPixelsPerMillisecond = 0.052;
 
@@ -27,9 +24,10 @@ export default function InvitationPlayback() {
     }
 
     const guestIsTyping = () => document.activeElement?.matches("#loi-chuc input, #loi-chuc textarea");
+    const scrollIsBlocked = () => document.hidden || guestIsTyping() || document.querySelector("dialog[open]");
 
     function beginScroll() {
-      if (reachedEnd() || document.hidden || guestIsTyping()) return;
+      if (reachedEnd() || scrollIsBlocked()) return;
 
       position = observedTop = scroller.scrollTop;
       previousTime = undefined;
@@ -38,7 +36,7 @@ export default function InvitationPlayback() {
 
     function waitForIdle() {
       stop();
-      if (!reachedEnd() && !heldPointers.size && !touchCount && !document.hidden) {
+      if (!reachedEnd() && !heldPointers.size && !touchCount && !scrollIsBlocked()) {
         timerId = window.setTimeout(beginScroll, idleDelay);
       }
     }
@@ -51,6 +49,7 @@ export default function InvitationPlayback() {
     }
 
     function advance(time) {
+      if (scrollIsBlocked()) return;
       if (scroller.scrollTop !== observedTop) {
         observeScroll();
         return;
@@ -75,6 +74,10 @@ export default function InvitationPlayback() {
       if (event.target instanceof Element && event.target.matches("#loi-chuc input, #loi-chuc textarea")) {
         waitForIdle();
       }
+    }
+
+    function onDialogClose(event) {
+      if (event.target instanceof HTMLDialogElement) waitForIdle();
     }
 
     function onPointerMove(event) {
@@ -125,6 +128,8 @@ export default function InvitationPlayback() {
       ["click", onActivity],
       ["focusin", onGuestbookFocus],
       ["focusout", onGuestbookFocus],
+      ["close", onDialogClose],
+      ["invitation-dialog-change", waitForIdle],
     ];
 
     for (const [type, listener] of listeners) {
@@ -144,9 +149,5 @@ export default function InvitationPlayback() {
     };
   }, []);
 
-  return (
-    <div className="invitation-playback">
-      <MusicPlayers />
-    </div>
-  );
+  return null;
 }
