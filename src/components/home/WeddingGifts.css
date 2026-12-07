@@ -220,6 +220,8 @@
   display: block;
   inline-size: 100%;
   block-size: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
   margin-block-end: 0.2rem;
 }
 

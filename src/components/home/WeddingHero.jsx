@@ -33,7 +33,7 @@ const scrollLink = {
   },
 };
 
-export default function WeddingHero({ animateReveal }) {
+export default function WeddingHero({ settings, animateReveal }) {
   return (
     <motion.section
       className="wedding-hero"
@@ -53,9 +53,9 @@ export default function WeddingHero({ animateReveal }) {
       <motion.div className="wedding-hero__copy" variants={title}>
         <p className="wedding-hero__label">Lễ thành hôn</p>
         <h1 id="wedding-hero-title" className="wedding-hero__title">
-          <span>Minh Quân</span>
+          <span>{settings.groomName}</span>
           <span className="wedding-hero__second">
-            <span className="wedding-hero__ampersand">&amp;</span> Thu Hà
+            <span className="wedding-hero__ampersand">&amp;</span> {settings.brideName}
           </span>
         </h1>
       </motion.div>

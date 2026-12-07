@@ -131,3 +131,48 @@
 .invitation-content p:not(.font-serif) {
   font-family: system-ui, sans-serif;
 }
+
+.invitation-family-address {
+  max-inline-size: 19ch;
+  margin-block-start: 0.5rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.wedding-reception__content {
+  max-inline-size: 27rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.wedding-reception__details,
+.wedding-reception__group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.wedding-reception__details {
+  row-gap: clamp(1.35rem, 4vw, 2.2rem);
+}
+
+.wedding-reception__group {
+  inline-size: 100%;
+  row-gap: 0.45rem;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.wedding-reception__group h2 {
+  margin: 0;
+}
+
+.wedding-reception__time {
+  font-size: clamp(2.55rem, 8vw, 3rem);
+  line-height: 1;
+}
+
+.wedding-reception__address {
+  max-inline-size: 35ch;
+}

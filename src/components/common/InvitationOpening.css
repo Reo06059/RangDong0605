@@ -99,7 +99,7 @@ body:has(.invitation-opening) {
 }
 
 .invitation-opening__title span {
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .invitation-opening__title em {

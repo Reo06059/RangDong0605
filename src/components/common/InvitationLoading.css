@@ -1,0 +1,17 @@
+.invitation-loading .invitation-opening__curtain::before {
+  animation: none;
+}
+
+.invitation-loading__message {
+  font: 500 1rem / 1.5 system-ui, sans-serif;
+}
+
+.invitation-loading__retry {
+  margin-block-start: 0.85rem;
+  cursor: pointer;
+}
+
+.invitation-loading__retry:focus-visible {
+  outline: 2px solid #f2d197;
+  outline-offset: 4px;
+}
